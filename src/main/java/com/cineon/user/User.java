@@ -1,6 +1,7 @@
 package com.cineon.user;
 
 import com.cineon.enums.UserStatus;
+import com.cineon.review.Review;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
@@ -54,6 +55,9 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private UserRole role;
+
+    @OneToOne(mappedBy = "user")
+    private Review review;
 
     protected User() {}
 

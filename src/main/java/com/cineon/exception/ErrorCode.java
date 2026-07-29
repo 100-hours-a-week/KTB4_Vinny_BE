@@ -24,7 +24,7 @@ public enum ErrorCode {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
     USER_NOT_WITHDRAW_STATUS(HttpStatus.BAD_REQUEST, "탈퇴 요청 상태가 아닙니다."),
     WITHDRAW_PENDING_EXCEPTION(HttpStatus.BAD_REQUEST, "탈퇴 요청 상태로 로그인이 불가능합니다."),
-    PROFILE_IMAGE_URL_EXCEPTION(HttpStatus.BAD_REQUEST, "프로필 이미지 업로드에 실패했습니다."),
+    PROFILE_IMAGE_EXCEPTION(HttpStatus.BAD_REQUEST, "프로필 이미지 업로드에 실패했습니다."),
 
     //게시글 실패
     INVALID_PAGE_NUMBER(HttpStatus.BAD_REQUEST, "페이지 번호는 0보다 커야 합니다."),

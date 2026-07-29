@@ -3,7 +3,7 @@ CREATE TABLE users (
                        email               VARCHAR(255) NOT NULL,
                        password            VARCHAR(128) NOT NULL,
                        nickname            VARCHAR(20)  NOT NULL,
-                       profile_image_url   VARCHAR(255),
+                       profile_image   VARCHAR(255),
                        status              VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
                        created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
                        updated_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,

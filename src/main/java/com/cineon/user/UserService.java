@@ -65,8 +65,8 @@ public class UserService {
                 .role(UserRole.USER)
                 .build();
 
-        String profileImageUrl = uploadProfileImageUrl(request.profileImage());
-        user.changeProfileImageUrl(profileImageUrl);
+        String profileImage = uploadProfileImage(request.profileImage());
+        user.changeProfileImage(profileImage);
 
         User savedUser = userRepository.save(user);
 
@@ -92,8 +92,8 @@ public class UserService {
                 deletePhysicalFile(oldImageUrl);
             }
 
-            String newImageUrl = uploadProfileImageUrl(request.profileImage());
-            user.changeProfileImageUrl(newImageUrl);
+            String newImage = uploadProfileImage(request.profileImage());
+            user.changeProfileImage(newImage);
         }
 
         user.changeNickname(request.nickname());
@@ -128,7 +128,7 @@ public class UserService {
         user.cancelWithdrawUser();
     }
 
-    private String uploadProfileImageUrl(MultipartFile file){
+    private String uploadProfileImage(MultipartFile file){
         if(file == null || file.isEmpty()){
             return DEFAULT_PROFILE_IMAGE_URL;
         }
@@ -148,7 +148,7 @@ public class UserService {
 
             return "/images/" + fileName;
         } catch (IOException e) {
-            throw new ProfileImageUrlException();
+            throw new ProfileImageException();
         }
     }
 

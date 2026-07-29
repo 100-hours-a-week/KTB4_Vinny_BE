@@ -79,11 +79,11 @@ public class User {
         this.nickname = nickname;
     }
 
-    public void changeProfileImageUrl(String profileImageUrl) {
+    public void changeProfileImage(String profileImage) {
         this.profileImage = profileImage;
     }
 
-    public void deleteProfileImageUrl(){
+    public void deleteProfileImage(){
         this.profileImage = null;
     }
 

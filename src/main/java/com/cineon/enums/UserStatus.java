@@ -3,7 +3,7 @@ package com.cineon.enums;
 import jakarta.persistence.Converter;
 
 public enum UserStatus implements CodeType {
-    ACTIVE(1), SLEEPER(2), WITHDRAW_PENDING(3), SUSPENDED(4);
+    ACTIVE(1), WITHDRAW(2), SUSPENDED(3);
 
     private final int code;
 

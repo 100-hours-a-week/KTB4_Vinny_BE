@@ -35,7 +35,7 @@ public class User {
     @Column(nullable = false, length = 20, unique = true)
     private String nickname;
 
-    private String profileImageUrl;
+    private String profileImage;
 
     @Enumerated(EnumType.STRING)
     private UserStatus status;
@@ -50,9 +50,7 @@ public class User {
 
     private LocalDateTime lastLoginAt;
 
-    private LocalDateTime deleteScheduledAt;
-
-    private String withdrawReasonDetail;
+    private LocalDateTime deletedAt;
 
     @Enumerated(EnumType.STRING)
     private UserRole role;
@@ -60,11 +58,11 @@ public class User {
     protected User() {}
 
     @Builder
-    public User(String email, String password, String nickname, String profileImageUrl, UserStatus status, UserRole role) {
+    public User(String email, String password, String nickname, String profileImage, UserStatus status, UserRole role) {
         this.email = email;
         this.password = password;
         this.nickname = nickname;
-        this.profileImageUrl = profileImageUrl;
+        this.profileImage = profileImage;
         this.status = status;
         this.role = role;
     }
@@ -82,23 +80,19 @@ public class User {
     }
 
     public void changeProfileImageUrl(String profileImageUrl) {
-        this.profileImageUrl = profileImageUrl;
+        this.profileImage = profileImage;
     }
 
     public void deleteProfileImageUrl(){
-        this.profileImageUrl = null;
-    }
-
-    public void updateSleeperStatus() {
-        this.status = UserStatus.SLEEPER;
+        this.profileImage = null;
     }
 
     public void withdrawUser() {
-        this.status = UserStatus.WITHDRAW_PENDING;
+        this.status = UserStatus.WITHDRAW;
     }
 
     public void cancelWithdrawUser() {
         this.status = UserStatus.ACTIVE;
-        this.deleteScheduledAt = null;
+        this.deletedAt = null;
     }
 }

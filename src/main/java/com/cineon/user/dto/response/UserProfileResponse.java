@@ -6,14 +6,14 @@ import lombok.Builder;
 @Builder
 public record UserProfileResponse (
         String nickname,
-        String profileImageUrl
+        String profileImage
 
 ){
     public static UserProfileResponse from(User user) {
 
         return UserProfileResponse.builder()
                 .nickname(user.getNickname())
-                .profileImageUrl(user.getProfileImageUrl())
+                .profileImage(user.getProfileImage())
                 .build();
     }
 }

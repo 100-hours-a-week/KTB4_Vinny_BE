@@ -7,7 +7,7 @@ import lombok.Builder;
 public record UserResponse (
     String email,
     String nickname,
-    String profileImageUrl
+    String profileImage
 ) {
 
     public static UserResponse from(User user) {
@@ -15,7 +15,7 @@ public record UserResponse (
         return UserResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
-                .profileImageUrl(user.getProfileImageUrl())
+                .profileImage(user.getProfileImage())
                 .build();
     }
 }

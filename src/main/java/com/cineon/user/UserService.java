@@ -65,7 +65,7 @@ public class UserService {
                 .role(UserRole.USER)
                 .build();
 
-        String profileImageUrl = uploadProfileImageUrl(request.profileImageUrl());
+        String profileImageUrl = uploadProfileImageUrl(request.profileImage());
         user.changeProfileImageUrl(profileImageUrl);
 
         User savedUser = userRepository.save(user);
@@ -86,13 +86,13 @@ public class UserService {
             throw new DuplicateNicknameException();
         }
 
-        if (request.profileImageUrl() != null && !request.profileImageUrl().isEmpty()) {
-            String oldImageUrl = user.getProfileImageUrl();
+        if (request.profileImage() != null && !request.profileImage().isEmpty()) {
+            String oldImageUrl = user.getProfileImage();
             if (oldImageUrl != null && !oldImageUrl.equals(DEFAULT_PROFILE_IMAGE_URL)) {
                 deletePhysicalFile(oldImageUrl);
             }
 
-            String newImageUrl = uploadProfileImageUrl(request.profileImageUrl());
+            String newImageUrl = uploadProfileImageUrl(request.profileImage());
             user.changeProfileImageUrl(newImageUrl);
         }
 
@@ -122,7 +122,7 @@ public class UserService {
     @Transactional
     public void cancelWithdraw(Long id){
         User user = findById(id);
-        if(user.getStatus() != UserStatus.WITHDRAW_PENDING){
+        if(user.getStatus() != UserStatus.WITHDRAW){
             throw new UserNotWithdrawException();
         }
         user.cancelWithdrawUser();

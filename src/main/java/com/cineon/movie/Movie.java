@@ -4,8 +4,11 @@ import com.cineon.review.Review;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,19 +28,22 @@ public class Movie {
     @Column(name = "movie_id", nullable = false, updatable = false)
     private Long id;
 
-    private String tmdbMovieId;
+    @Column(nullable = false, unique = true)
+    private Long tmdbMovieId;
 
+    @Column(nullable = false)
     private String title;
 
     private String originalTitle;
 
+    @Lob
     private String overview;
 
     private String posterPath;
 
     private String backdropPath;
 
-    private LocalDateTime releaseDate;
+    private LocalDate releaseDate;
 
     private int runtime;
 
@@ -45,12 +51,39 @@ public class Movie {
 
     private int reviewCount;
 
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @LastModifiedDate
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "movie")
     private List<Review> reviews = new ArrayList<>();
 
     protected Movie() {}
+
+    @Builder
+    public Movie(
+            Long tmdbMovieId,
+            String title,
+            String originalTitle,
+            String overview,
+            String posterPath,
+            String backdropPath,
+            LocalDate releaseDate,
+            int runtime,
+            String genres
+    ) {
+        this.tmdbMovieId = tmdbMovieId;
+        this.title = title;
+        this.originalTitle = originalTitle;
+        this.overview = overview;
+        this.posterPath = posterPath;
+        this.backdropPath = backdropPath;
+        this.releaseDate = releaseDate;
+        this.runtime = runtime;
+        this.genres = genres;
+    }
 }

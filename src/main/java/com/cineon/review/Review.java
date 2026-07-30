@@ -13,6 +13,15 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(
+        name = "reviews",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "UQ_REVIEWS_USER_MOVIE",
+                        columnNames = {"user_id", "movie_id"}
+                )
+        }
+)
 @Getter
 @EntityListeners(AuditingEntityListener.class)
 public class Review {
@@ -38,12 +47,12 @@ public class Review {
 
     private LocalDateTime deletedAt;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", unique = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "movie_id")
+    @JoinColumn(name = "movie_id", nullable = false)
     private Movie movie;
 
     protected Review() {}

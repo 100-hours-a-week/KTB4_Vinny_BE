@@ -4,6 +4,7 @@ import com.cineon.auth.JwtFilter;
 import com.cineon.auth.LoginFilter;
 import com.cineon.auth.LoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -72,6 +73,7 @@ public class SecurityConfig {
                                 "/public/**",
                                 "/images/**"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/movies", "/movies/**").permitAll()
                         .anyRequest().authenticated()
                 )
 

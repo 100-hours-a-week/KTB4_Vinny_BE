@@ -6,7 +6,6 @@ import com.cineon.user.dto.request.UserUpdatePasswordRequest;
 import com.cineon.user.dto.request.UserUpdateProfileRequest;
 import com.cineon.user.dto.request.UserWithdrawRequest;
 import com.cineon.user.dto.response.UserIdResponse;
-import com.cineon.user.dto.response.UserProfileResponse;
 import com.cineon.user.dto.response.UserResponse;
 import com.cineon.user.exception.*;
 import lombok.RequiredArgsConstructor;
@@ -79,7 +78,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserProfileResponse updateProfile(Long userId, UserUpdateProfileRequest request) {
+    public UserResponse updateProfile(Long userId, UserUpdateProfileRequest request) {
         User user = findById(userId);
 
         if (!Objects.equals(user.getNickname(), request.nickname()) && userRepository.existsByNickname(request.nickname())) {
@@ -98,7 +97,7 @@ public class UserService {
 
         user.changeNickname(request.nickname());
 
-        return UserProfileResponse.from(user);
+        return UserResponse.from(user);
     }
 
     @Transactional

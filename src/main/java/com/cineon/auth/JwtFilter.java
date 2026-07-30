@@ -1,5 +1,6 @@
 package com.cineon.auth;
 
+import com.cineon.enums.UserStatus;
 import com.cineon.user.UserRepository;
 import com.cineon.user.User;
 import com.cineon.user.exception.UserNotFoundException;
@@ -76,6 +77,11 @@ public class JwtFilter extends OncePerRequestFilter {
 
             User user = userRepository.findByEmail(email)
                     .orElseThrow(UserNotFoundException::new);
+
+            if (user.getStatus() != UserStatus.ACTIVE) {
+                sendUnauthorized(response, "비활성화된 계정입니다.");
+                return;
+            }
 
             CustomUserDetails userDetails = new CustomUserDetails(user);
 

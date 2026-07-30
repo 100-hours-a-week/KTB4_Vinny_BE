@@ -5,7 +5,6 @@ import com.cineon.response.ApiResponse;
 import com.cineon.user.dto.request.UserCreateRequest;
 import com.cineon.user.dto.request.UserUpdatePasswordRequest;
 import com.cineon.user.dto.request.UserUpdateProfileRequest;
-import com.cineon.user.dto.request.UserWithdrawRequest;
 import com.cineon.user.dto.response.UserIdResponse;
 import com.cineon.user.dto.response.UserProfileResponse;
 import com.cineon.user.dto.response.UserResponse;
@@ -53,21 +52,13 @@ class UserController {
         return ApiResponse.success(null);
     }
 
-    @PatchMapping("users/me/withdraw")
-    public ApiResponse<String> requestWithdraw(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody UserWithdrawRequest request
+    @DeleteMapping("users/me")
+    public ApiResponse<String> deleteUser(
+            @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
         Long userId = userDetails.getUserId();
-        userService.requestWithdraw(userId, request);
-        return ApiResponse.success("탈퇴 요청이 완료되었습니다.");
+        userService.deletUser(userId);
+        return ApiResponse.success("탈퇴가 완료되었습니다.");
     }
 
-    @PatchMapping("users/me/withdraw-cancel")
-    public ApiResponse<String> cancelWithdraw(
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-        Long userId = userDetails.getUserId();
-        userService.cancelWithdraw(userId);
-        return ApiResponse.success("탈퇴 요청이 취소되었습니다. 복귀를 환영합니다.");
-    }
 }

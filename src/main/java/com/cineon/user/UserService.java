@@ -4,7 +4,6 @@ import com.cineon.enums.UserStatus;
 import com.cineon.user.dto.request.UserCreateRequest;
 import com.cineon.user.dto.request.UserUpdatePasswordRequest;
 import com.cineon.user.dto.request.UserUpdateProfileRequest;
-import com.cineon.user.dto.request.UserWithdrawRequest;
 import com.cineon.user.dto.response.UserIdResponse;
 import com.cineon.user.dto.response.UserProfileResponse;
 import com.cineon.user.dto.response.UserResponse;
@@ -39,10 +38,6 @@ public class UserService {
         User user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
 
         user.updateLastLoginAt();
-    }
-
-    public User getReferenceById(Long userId) {
-        return userRepository.getReferenceById(userId);
     }
 
     @Transactional
@@ -114,18 +109,9 @@ public class UserService {
     }
 
     @Transactional
-    public void requestWithdraw(Long id, UserWithdrawRequest request){
+    public void deletUser(Long id){
         User user = findById(id);
-        user.withdrawUser();
-    }
-
-    @Transactional
-    public void cancelWithdraw(Long id){
-        User user = findById(id);
-        if(user.getStatus() != UserStatus.WITHDRAW){
-            throw new UserNotWithdrawException();
-        }
-        user.cancelWithdrawUser();
+        user.deleteUser();
     }
 
     private String uploadProfileImage(MultipartFile file){

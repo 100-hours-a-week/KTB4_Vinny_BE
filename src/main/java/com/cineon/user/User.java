@@ -10,6 +10,8 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(
@@ -56,8 +58,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
-    @OneToOne(mappedBy = "user")
-    private Review review;
+    @OneToMany(mappedBy = "user")
+    private List<Review> reviews = new ArrayList<>();
 
     protected User() {}
 
@@ -91,12 +93,8 @@ public class User {
         this.profileImage = null;
     }
 
-    public void withdrawUser() {
-        this.status = UserStatus.WITHDRAW;
-    }
-
-    public void cancelWithdrawUser() {
-        this.status = UserStatus.ACTIVE;
-        this.deletedAt = null;
+    public void deleteUser() {
+        this.status = UserStatus.DELETED;
+        this.deletedAt = LocalDateTime.now();
     }
 }

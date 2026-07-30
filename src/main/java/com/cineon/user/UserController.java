@@ -6,7 +6,6 @@ import com.cineon.user.dto.request.UserCreateRequest;
 import com.cineon.user.dto.request.UserUpdatePasswordRequest;
 import com.cineon.user.dto.request.UserUpdateProfileRequest;
 import com.cineon.user.dto.response.UserIdResponse;
-import com.cineon.user.dto.response.UserProfileResponse;
 import com.cineon.user.dto.response.UserResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +37,7 @@ class UserController {
     }
 
     @PatchMapping("/users/me/profile")
-    public ApiResponse<UserProfileResponse> updateUserProfile(
+    public ApiResponse<UserResponse> updateUserProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @ModelAttribute UserUpdateProfileRequest request){
         Long userId = userDetails.getUserId();

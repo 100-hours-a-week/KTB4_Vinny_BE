@@ -86,4 +86,14 @@ public class Movie {
         this.runtime = runtime;
         this.genres = genres;
     }
+
+    public void increaseReviewCount() {
+        this.reviewCount++;
+    }
+
+    public void decreaseReviewCount() {
+        if (this.reviewCount > 0) {
+            this.reviewCount--;
+        }
+    }
 }

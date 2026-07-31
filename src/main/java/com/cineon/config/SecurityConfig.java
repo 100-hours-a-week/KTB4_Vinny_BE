@@ -73,7 +73,23 @@ public class SecurityConfig {
                                 "/public/**",
                                 "/images/**"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/movies", "/movies/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/movies", "/movies/*").permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/movies/*/reviews"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/movies/*/reviews"
+                        ).authenticated()
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/reviews/*"
+                        ).authenticated()
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/reviews/*"
+                        ).authenticated()
                         .anyRequest().authenticated()
                 )
 
@@ -98,7 +114,7 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(List.of("http://localhost:5173"));
 
-        configuration.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
         configuration.setAllowedHeaders(List.of("*"));
 

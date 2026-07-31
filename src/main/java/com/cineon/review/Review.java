@@ -30,11 +30,15 @@ public class Review {
     @Column(name = "review_id", nullable = false, updatable = false)
     private Long id;
 
+    @Lob
+    @Column(nullable = false)
     private String content;
 
+    @Column(nullable = false)
     private int rating;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ReviewStatus.ConverterImpl.class)
+    @Column(nullable = false)
     private ReviewStatus status;
 
     @CreatedDate
@@ -58,16 +62,34 @@ public class Review {
     protected Review() {}
 
     @Builder
-    public Review(String content, Integer rating) {
+    public Review(
+            String content,
+            int rating,
+            ReviewStatus status,
+            User user,
+            Movie movie
+    ) {
+        this.content = content;
+        this.rating = rating;
+        this.status = status;
+        this.user = user;
+        this.movie = movie;
+    }
+
+    public void update(String content, int rating) {
         this.content = content;
         this.rating = rating;
     }
 
-    public void changeContent(String content){
-        this.content = content;
+    public void delete() {
+        this.status = ReviewStatus.DELETED;
+        this.deletedAt = LocalDateTime.now();
     }
 
-    public void changeRating(Integer rating){
+    public void restore(String content, int rating) {
+        this.content = content;
         this.rating = rating;
+        this.status = ReviewStatus.ACTIVE;
+        this.deletedAt = null;
     }
 }

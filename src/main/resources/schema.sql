@@ -58,7 +58,7 @@ CREATE TABLE reviews (
                          movie_id        BIGINT       NOT NULL,
                          content         CLOB         NOT NULL,
                          rating          TINYINT      NOT NULL,
-                         status          TINYINT      NOT NULL DEFAULT 0,
+                         status          TINYINT      NOT NULL DEFAULT 1,
                          created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
                          updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
                          deleted_at      TIMESTAMP,
@@ -73,7 +73,7 @@ CREATE TABLE reviews (
                              CHECK (rating BETWEEN 1 AND 5),
 
                          CONSTRAINT CK_REVIEWS_STATUS
-                             CHECK (status IN (0, 1, 2)),
+                             CHECK (status IN (1, 2, 3)),
 
                          CONSTRAINT FK_USERS_TO_REVIEWS
                              FOREIGN KEY (user_id)
@@ -94,4 +94,3 @@ CREATE INDEX IDX_REVIEWS_USER_ID
 
 CREATE INDEX IDX_REVIEWS_MOVIE_STATUS
     ON reviews (movie_id, status);
-

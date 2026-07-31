@@ -94,6 +94,9 @@ public class User {
     }
 
     public void deleteUser() {
+        String deletedIdentifier = Long.toString(this.id, 36);
+        this.email = "deleted+" + deletedIdentifier + "@cineon.invalid";
+        this.nickname = "탈퇴_" + deletedIdentifier;
         this.status = UserStatus.DELETED;
         this.deletedAt = LocalDateTime.now();
     }

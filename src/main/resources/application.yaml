@@ -37,12 +37,12 @@ spring:
       mode: never
 
   jwt:
-    secret: lSpGDfD8NrzSXau4tntEeSghft6d3Sa0jkgosbF4RAkE3+1Dym7CKPCWn6fSaq+1ZHOhaAJIPlIon840bJiqeQ==
+    secret: ${JWT_SECRET_KEY}
     access-token-expire-time: 3600000
 
 tmdb:
   base-url: https://api.themoviedb.org/3
-  access-token: ${TMDB_ACCESS_TOKEN:}
+  access-token: ${TMDB_ACCESS_TOKEN}
   language: ko-KR
   region: KR
 

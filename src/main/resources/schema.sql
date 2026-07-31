@@ -8,6 +8,7 @@ CREATE TABLE users (
                        created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
                        updated_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
                        last_login_at       TIMESTAMP,
+                       deleted_at          TIMESTAMP,
                        role                VARCHAR(20)  NOT NULL DEFAULT 'USER',
 
                        CONSTRAINT PK_USERS

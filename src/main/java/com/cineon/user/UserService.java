@@ -22,7 +22,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserService {
-    private static final String DEFAULT_PROFILE_IMAGE_URL = "https://github.com/user-attachments/assets/1668d816-f8d3-483f-80aa-3b960176c557";
     private final String uploadDir = System.getProperty("user.home") + java.io.File.separator + "uploads" + java.io.File.separator;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -59,8 +58,9 @@ public class UserService {
                 .role(UserRole.USER)
                 .build();
 
-        String profileImage = uploadProfileImage(request.profileImage());
-        user.changeProfileImage(profileImage);
+        if (request.profileImage() != null && !request.profileImage().isEmpty()) {
+            user.changeProfileImage(uploadProfileImage(request.profileImage()));
+        }
 
         User savedUser = userRepository.save(user);
 
@@ -82,7 +82,7 @@ public class UserService {
 
         if (request.profileImage() != null && !request.profileImage().isEmpty()) {
             String oldImageUrl = user.getProfileImage();
-            if (oldImageUrl != null && !oldImageUrl.equals(DEFAULT_PROFILE_IMAGE_URL)) {
+            if (oldImageUrl != null) {
                 deletePhysicalFile(oldImageUrl);
             }
 
@@ -114,10 +114,6 @@ public class UserService {
     }
 
     private String uploadProfileImage(MultipartFile file){
-        if(file == null || file.isEmpty()){
-            return DEFAULT_PROFILE_IMAGE_URL;
-        }
-
         File folder = new File(uploadDir);
         if(!folder.exists()){
             folder.mkdirs();

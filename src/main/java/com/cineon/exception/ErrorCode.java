@@ -31,18 +31,11 @@ public enum ErrorCode {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
     PROFILE_IMAGE_EXCEPTION(HttpStatus.BAD_REQUEST, "프로필 이미지 업로드에 실패했습니다."),
 
-    //게시글 실패
-    INVALID_PAGE_NUMBER(HttpStatus.BAD_REQUEST, "페이지 번호는 0보다 커야 합니다."),
-    PAGE_SIZE_EXCEEDED(HttpStatus.BAD_REQUEST, "size가 너무 큽니다."),
-    INVALID_PAGE_SIZE(HttpStatus.BAD_REQUEST, "size는 0보다 커야 합니다."),
-    PAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "경로가 잘못되었습니다."),
-    POST_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글이 존재하지 않습니다."),
-    URL_NOT_FOUND(HttpStatus.NOT_FOUND, "경로가 올바르지 않습니다."),
-    NOT_POST_OWNER_EXCEPTION(HttpStatus.FORBIDDEN, "본인이 작성한 게시글만 수정/삭제할 수 있습니다."),
-
-    //댓글 실패
-    COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글이 존재하지 않습니다."),
-    NOT_COMMENT_OWNER_EXCEPTION(HttpStatus.FORBIDDEN, "본인이 작성한 댓글만 수정/삭제할 수 있습니다.");
+    // 리뷰 실패
+    REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND, "리뷰를 찾을 수 없습니다."),
+    DUPLICATE_REVIEW(HttpStatus.CONFLICT, "이미 작성한 리뷰가 있습니다."),
+    NOT_REVIEW_OWNER(HttpStatus.FORBIDDEN, "본인이 작성한 리뷰만 수정/삭제할 수 있습니다."),
+    REVIEW_BAD_REQUEST(HttpStatus.BAD_REQUEST, "리뷰 요청값이 올바르지 않습니다.");
 
     private final HttpStatus status;
     private final String message;

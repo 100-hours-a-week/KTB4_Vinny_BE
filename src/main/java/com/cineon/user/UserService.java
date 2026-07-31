@@ -110,6 +110,12 @@ public class UserService {
     @Transactional
     public void deletUser(Long id){
         User user = findById(id);
+
+        if (user.getProfileImage() != null) {
+            deletePhysicalFile(user.getProfileImage());
+            user.deleteProfileImage();
+        }
+
         user.deleteUser();
     }
 

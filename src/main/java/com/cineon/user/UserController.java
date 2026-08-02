@@ -27,7 +27,7 @@ class UserController {
 
     @PostMapping("/logout")
     public ApiResponse<String> logout(){
-        return ApiResponse.success("/login");
+        return ApiResponse.success("로그아웃이 완료되었습니다");
     }
 
     @GetMapping("/users/me")

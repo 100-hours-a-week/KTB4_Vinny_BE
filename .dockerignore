@@ -1,0 +1,16 @@
+.git
+.github
+.gradle
+build
+out
+.idea
+*.iml
+
+.env
+.env.*
+application-secret.yml
+
+uploads
+*.log
+
+README.md

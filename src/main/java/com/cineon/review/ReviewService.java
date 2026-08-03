@@ -13,6 +13,7 @@ import com.cineon.review.exception.ReviewBadRequestException;
 import com.cineon.review.exception.ReviewNotFoundException;
 import com.cineon.user.User;
 import com.cineon.user.UserService;
+import com.cineon.user.image.ProfileImageStorage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ public class ReviewService {
     private final MovieRepository movieRepository;
     private final MovieService movieService;
     private final UserService userService;
+    private final ProfileImageStorage profileImageStorage;
 
     @Transactional
     public void createReview(
@@ -88,12 +90,12 @@ public class ReviewService {
                     currentUserId,
                     movie.getId(),
                     ReviewStatus.ACTIVE
-            ).map(review -> ReviewResponse.from(review, currentUserId))
+            ).map(review -> toReviewResponse(review, currentUserId))
                     .ifPresent(responses::add);
         }
 
         reviews.stream()
-                .map(review -> ReviewResponse.from(review, currentUserId))
+                .map(review -> toReviewResponse(review, currentUserId))
                 .forEach(responses::add);
 
         return new ReviewListResponse(totalReviews, responses);
@@ -109,7 +111,7 @@ public class ReviewService {
         validateOwner(review, userId);
         review.update(request.content().trim(), request.rating());
         reviewRepository.flush();
-        return ReviewResponse.from(review, userId);
+        return toReviewResponse(review, userId);
     }
 
     @Transactional
@@ -145,6 +147,13 @@ public class ReviewService {
         }
         return reviewRepository.findByIdAndStatus(reviewId, ReviewStatus.ACTIVE)
                 .orElseThrow(ReviewNotFoundException::new);
+    }
+
+    private ReviewResponse toReviewResponse(Review review, Long currentUserId) {
+        String profileImage = profileImageStorage.getUrl(
+                review.getUser().getProfileImage()
+        );
+        return ReviewResponse.from(review, currentUserId, profileImage);
     }
 
     private void validateOwner(Review review, Long userId) {

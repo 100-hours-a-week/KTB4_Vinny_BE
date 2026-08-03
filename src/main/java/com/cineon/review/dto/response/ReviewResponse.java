@@ -19,7 +19,11 @@ public record ReviewResponse(
         boolean isUpdated,
         AuthorSummary writer
 ) {
-    public static ReviewResponse from(Review review, Long currentUserId) {
+    public static ReviewResponse from(
+            Review review,
+            Long currentUserId,
+            String profileImage
+    ) {
         boolean owner = currentUserId != null
                 && currentUserId.equals(review.getUser().getId());
         boolean updated = review.getCreatedAt() != null
@@ -34,7 +38,7 @@ public record ReviewResponse(
                 review.getUpdatedAt(),
                 owner,
                 updated,
-                AuthorSummary.from(review.getUser())
+                AuthorSummary.from(review.getUser(), profileImage)
         );
     }
 }

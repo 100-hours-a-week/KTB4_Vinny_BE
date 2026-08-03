@@ -10,14 +10,14 @@ public record AuthorSummary (
     String profileImage
 
 ){
-    public static AuthorSummary from(User user) {
+    public static AuthorSummary from(User user, String profileImage) {
         if (user.getStatus() == UserStatus.DELETED) {
             return new AuthorSummary("탈퇴한 사용자", null);
         }
 
         return AuthorSummary.builder()
                 .nickname(user.getNickname())
-                .profileImage(user.getProfileImage())
+                .profileImage(profileImage)
                 .build();
     }
 }

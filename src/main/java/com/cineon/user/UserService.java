@@ -108,7 +108,7 @@ public class UserService {
     }
 
     @Transactional
-    public void deletUser(Long id){
+    public void deleteUser(Long id){
         User user = findById(id);
 
         if (user.getProfileImage() != null) {

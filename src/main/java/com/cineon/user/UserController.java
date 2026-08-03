@@ -56,7 +56,7 @@ class UserController {
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
         Long userId = userDetails.getUserId();
-        userService.deletUser(userId);
+        userService.deleteUser(userId);
         return ApiResponse.success("탈퇴가 완료되었습니다.");
     }
 

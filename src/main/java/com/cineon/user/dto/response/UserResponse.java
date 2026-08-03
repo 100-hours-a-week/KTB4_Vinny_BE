@@ -10,12 +10,12 @@ public record UserResponse (
     String profileImage
 ) {
 
-    public static UserResponse from(User user) {
+    public static UserResponse from(User user, String profileImage) {
 
         return UserResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
-                .profileImage(user.getProfileImage())
+                .profileImage(profileImage)
                 .build();
     }
 }

@@ -7,24 +7,21 @@ import com.cineon.user.dto.request.UserUpdateProfileRequest;
 import com.cineon.user.dto.response.UserIdResponse;
 import com.cineon.user.dto.response.UserResponse;
 import com.cineon.user.exception.*;
+import com.cineon.user.image.ProfileImageStorage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.Objects;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserService {
-    private final String uploadDir = System.getProperty("user.home") + java.io.File.separator + "uploads" + java.io.File.separator;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ProfileImageStorage profileImageStorage;
 
     public User findById(Long userId) {
         return userRepository.findById(userId)
@@ -59,7 +56,8 @@ public class UserService {
                 .build();
 
         if (request.profileImage() != null && !request.profileImage().isEmpty()) {
-            user.changeProfileImage(uploadProfileImage(request.profileImage()));
+            String imageKey = profileImageStorage.upload(request.profileImage());
+            user.changeProfileImage(imageKey);
         }
 
         User savedUser = userRepository.save(user);
@@ -69,7 +67,10 @@ public class UserService {
 
     public UserResponse getUser(Long userId) {
         User user = findById(userId);
-        return UserResponse.from(user);
+
+        String profileImage = profileImageStorage.getUrl(user.getProfileImage());
+
+        return UserResponse.from(user, profileImage);
     }
 
     @Transactional
@@ -81,18 +82,23 @@ public class UserService {
         }
 
         if (request.profileImage() != null && !request.profileImage().isEmpty()) {
-            String oldImageUrl = user.getProfileImage();
-            if (oldImageUrl != null) {
-                deletePhysicalFile(oldImageUrl);
-            }
+            String oldImageKey = user.getProfileImage();
+            String newImageKey =
+                    profileImageStorage.upload(request.profileImage());
 
-            String newImage = uploadProfileImage(request.profileImage());
-            user.changeProfileImage(newImage);
+            user.changeProfileImage(newImageKey);
+
+            if (oldImageKey != null) {
+                profileImageStorage.delete(oldImageKey);
+            }
         }
 
         user.changeNickname(request.nickname());
 
-        return UserResponse.from(user);
+        String profileImage =
+                profileImageStorage.getUrl(user.getProfileImage());
+
+        return UserResponse.from(user, profileImage);
     }
 
     @Transactional
@@ -112,41 +118,10 @@ public class UserService {
         User user = findById(id);
 
         if (user.getProfileImage() != null) {
-            deletePhysicalFile(user.getProfileImage());
+            profileImageStorage.delete(user.getProfileImage());
             user.deleteProfileImage();
         }
 
         user.deleteUser();
-    }
-
-    private String uploadProfileImage(MultipartFile file){
-        File folder = new File(uploadDir);
-        if(!folder.exists()){
-            folder.mkdirs();
-        }
-
-        try {
-            String originalFilename = file.getOriginalFilename();
-            String extension = originalFilename.substring(originalFilename.lastIndexOf('.'));
-            String fileName = UUID.randomUUID().toString() + extension;
-
-            File targetFile = new File(uploadDir + fileName);
-            file.transferTo(targetFile);
-
-            return "/images/" + fileName;
-        } catch (IOException e) {
-            throw new ProfileImageException();
-        }
-    }
-
-    private void deletePhysicalFile(String imageUrl) {
-        if (imageUrl == null || imageUrl.isEmpty()) return;
-
-        String filename = imageUrl.replace("/images/", "");
-        File fileToDelete = new File(uploadDir + filename);
-
-        if (fileToDelete.exists()) {
-            fileToDelete.delete();
-        }
     }
 }

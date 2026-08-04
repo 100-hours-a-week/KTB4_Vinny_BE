@@ -35,6 +35,9 @@ logging:
     org.springframework.security: INFO
 
 app:
+  auth:
+    cookie:
+      secure: ${COOKIE_SECURE:false}
   storage:
     bucket: ${S3_BUCKET}
     region: ${AWS_REGION:ap-northeast-2}

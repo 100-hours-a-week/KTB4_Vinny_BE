@@ -24,3 +24,11 @@ tmdb:
   access-token: ${TMDB_ACCESS_TOKEN}
   language: ko-KR
   region: KR
+
+app:
+  auth:
+    cookie:
+      name: access_token
+      path: /api
+      same-site: Lax
+      secure: false

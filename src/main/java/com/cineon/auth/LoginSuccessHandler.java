@@ -3,7 +3,6 @@ package com.cineon.auth;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.cineon.response.ApiResponse;
 import com.cineon.user.UserService;
-import com.cineon.user.dto.response.UserSignInResponse;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,11 +19,14 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtUtil jwtUtil;
     private final ObjectMapper objectMapper;
     private final UserService userService;
+    private final JwtCookieService jwtCookieService;
 
-    public LoginSuccessHandler(JwtUtil jwtUtil, ObjectMapper objectMapper, @Lazy UserService userService) {
+    public LoginSuccessHandler(JwtUtil jwtUtil, ObjectMapper objectMapper, @Lazy UserService userService,
+                               JwtCookieService jwtCookieService) {
         this.jwtUtil = jwtUtil;
         this.objectMapper = objectMapper;
         this.userService = userService;
+        this.jwtCookieService = jwtCookieService;
     }
 
     @Override
@@ -39,9 +41,9 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
         userService.updateLastLoginAt(userId);
 
         String accessToken = jwtUtil.createAccessToken(username, role);
+        jwtCookieService.addAccessToken(response, accessToken);
 
-        UserSignInResponse userSignInResponse = new UserSignInResponse(accessToken, userId);
-        ApiResponse<UserSignInResponse> finalResponse = new ApiResponse<>(true, userSignInResponse, "성공");
+        ApiResponse<Void> finalResponse = ApiResponse.success(null, "로그인에 성공했습니다.");
 
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");

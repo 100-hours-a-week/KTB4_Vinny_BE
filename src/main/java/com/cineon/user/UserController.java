@@ -1,33 +1,37 @@
 package com.cineon.user;
 
 import com.cineon.auth.CustomUserDetails;
+import com.cineon.auth.JwtCookieService;
 import com.cineon.response.ApiResponse;
 import com.cineon.user.dto.request.UserCreateRequest;
 import com.cineon.user.dto.request.UserUpdatePasswordRequest;
 import com.cineon.user.dto.request.UserUpdateProfileRequest;
-import com.cineon.user.dto.response.UserIdResponse;
 import com.cineon.user.dto.response.UserResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequiredArgsConstructor
 class UserController {
     private final UserService userService;
+    private final JwtCookieService jwtCookieService;
 
     @ResponseStatus(value = HttpStatus.CREATED)
     @PostMapping("/sign-up")
-    public ApiResponse<UserIdResponse> signUp(
-            @Valid @ModelAttribute UserCreateRequest request){
-        return ApiResponse.success(userService.createUser(request));
+    public ApiResponse<Void> signUp(
+        @Valid @ModelAttribute UserCreateRequest request){
+        userService.createUser(request);
+        return ApiResponse.success(null, "회원가입에 성공했습니다.");
     }
 
     @PostMapping("/logout")
-    public ApiResponse<String> logout(){
-        return ApiResponse.success("로그아웃이 완료되었습니다");
+    public ApiResponse<Void> logout(HttpServletResponse response){
+        jwtCookieService.deleteAccessToken(response);
+        return ApiResponse.success(null, "로그아웃에 성공했습니다.");
     }
 
     @GetMapping("/users/me")
@@ -52,12 +56,14 @@ class UserController {
     }
 
     @DeleteMapping("users/me")
-    public ApiResponse<String> deleteUser(
-            @AuthenticationPrincipal CustomUserDetails userDetails
+    public ApiResponse<Void> deleteUser(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            HttpServletResponse response
     ) {
         Long userId = userDetails.getUserId();
         userService.deleteUser(userId);
-        return ApiResponse.success("탈퇴가 완료되었습니다.");
+        jwtCookieService.deleteAccessToken(response);
+        return ApiResponse.success(null, "탈퇴에 성공했습니다.");
     }
 
 }

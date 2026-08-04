@@ -4,7 +4,6 @@ import com.cineon.enums.UserStatus;
 import com.cineon.user.dto.request.UserCreateRequest;
 import com.cineon.user.dto.request.UserUpdatePasswordRequest;
 import com.cineon.user.dto.request.UserUpdateProfileRequest;
-import com.cineon.user.dto.response.UserIdResponse;
 import com.cineon.user.dto.response.UserResponse;
 import com.cineon.user.exception.*;
 import com.cineon.user.image.ProfileImageStorage;
@@ -36,7 +35,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserIdResponse createUser(UserCreateRequest request) {
+    public void createUser(UserCreateRequest request) {
         if(userRepository.existsByEmail(request.email())){
             throw new DuplicateEmailException();
         } else if(userRepository.existsByNickname(request.nickname())){
@@ -60,9 +59,7 @@ public class UserService {
             user.changeProfileImage(imageKey);
         }
 
-        User savedUser = userRepository.save(user);
-
-        return new UserIdResponse(savedUser.getId());
+        userRepository.save(user);
     }
 
     public UserResponse getUser(Long userId) {

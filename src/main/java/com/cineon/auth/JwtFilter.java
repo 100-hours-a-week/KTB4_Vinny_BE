@@ -3,8 +3,8 @@ package com.cineon.auth;
 import com.cineon.enums.UserStatus;
 import com.cineon.user.UserRepository;
 import com.cineon.user.User;
-import com.cineon.user.exception.UserNotFoundException;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,10 +21,12 @@ import java.io.IOException;
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final JwtCookieService jwtCookieService;
     private final UserRepository userRepository;
 
-    public JwtFilter(JwtUtil jwtUtil, UserRepository userRepository) {
+    public JwtFilter(JwtUtil jwtUtil, JwtCookieService jwtCookieService, UserRepository userRepository) {
         this.jwtUtil = jwtUtil;
+        this.jwtCookieService = jwtCookieService;
         this.userRepository = userRepository;
     }
 
@@ -35,76 +37,64 @@ public class JwtFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        String path = request.getRequestURI();
+        String path = request.getServletPath();
 
 
         if(path.equals("/sign-up") ||
             path.equals("/login")||
+            path.equals("/csrf") ||
             path.startsWith("/h2-console")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String authorization = request.getHeader("Authorization");
-
-        if (authorization == null || authorization.isBlank()) {
+        String accessToken = jwtCookieService.resolveAccessToken(request).orElse(null);
+        if (accessToken == null) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        if (!authorization.startsWith("Bearer ")) {
-            sendUnauthorized(response, "유효하지 않은 토큰");
-            return;
-        }
-
-        String accessToken = authorization.substring(7).trim();
-
-        if (accessToken.isBlank()) {
-            sendUnauthorized(response, "토큰이 비어있습니다");
-            return;
-        }
-
+        Claims claims;
         try {
-            Claims claims = jwtUtil.getClaims(accessToken);
-
-            String email = claims.getSubject();
-            String tokenType = claims.get("tokenType", String.class);
-
-            if (!"ACCESS".equals(tokenType)) {
-                sendUnauthorized(response, "유효하지 않은 토큰");
-                return;
-            }
-
-            User user = userRepository.findByEmail(email)
-                    .orElseThrow(UserNotFoundException::new);
-
-            if (user.getStatus() != UserStatus.ACTIVE) {
-                sendUnauthorized(response, "비활성화된 계정입니다.");
-                return;
-            }
-
-            CustomUserDetails userDetails = new CustomUserDetails(user);
-
-            Authentication auth =
-                    new UsernamePasswordAuthenticationToken(
-                            userDetails,
-                            null,
-                            userDetails.getAuthorities()
-                    );
-
-            SecurityContextHolder.getContext().setAuthentication(auth);
-
+            claims = jwtUtil.getClaims(accessToken);
+        } catch (JwtException | IllegalArgumentException e) {
+            clearInvalidToken(response);
             filterChain.doFilter(request, response);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            sendUnauthorized(response, "토큰 만료 또는 유효하지 않은 토큰");
+            return;
         }
+
+        String email = claims.getSubject();
+        String tokenType = claims.get("tokenType", String.class);
+
+        if (!"ACCESS".equals(tokenType) || email == null) {
+            clearInvalidToken(response);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user == null || user.getStatus() != UserStatus.ACTIVE) {
+            clearInvalidToken(response);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+
+        Authentication auth =
+                new UsernamePasswordAuthenticationToken(
+                        userDetails,
+                        null,
+                        userDetails.getAuthorities()
+                );
+
+        SecurityContextHolder.getContext().setAuthentication(auth);
+        filterChain.doFilter(request, response);
     }
 
-    private void sendUnauthorized(HttpServletResponse response, String message) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write("{\"error\":\"" + message + "\"}");
+    private void clearInvalidToken(HttpServletResponse response) {
+        SecurityContextHolder.clearContext();
+        jwtCookieService.deleteAccessToken(response);
     }
 }

@@ -12,6 +12,7 @@ public record MovieDetailResponse(
         String originalTitle,
         String overview,
         double rating,
+        double cineonRating,
         List<String> genres,
         int runtime,
         String posterPath,
@@ -19,9 +20,9 @@ public record MovieDetailResponse(
         LocalDate releaseDate,
         int reviewCount
 ) {
-    public static MovieDetailResponse from(TmdbMovieDetail movie, int reviewCount) {
+    public static MovieDetailResponse from(TmdbMovieDetail movie,double cineonRating, int reviewCount) {
         List<String> genreNames = movie.genres() == null
-                ? List.of()
+                ? java.util.List.of()
                 : movie.genres().stream().map(TmdbGenre::name).toList();
 
         return new MovieDetailResponse(
@@ -30,6 +31,7 @@ public record MovieDetailResponse(
                 movie.originalTitle(),
                 movie.overview(),
                 Math.round(movie.voteAverage() * 5.0) / 10.0,
+                cineonRating,
                 genreNames,
                 movie.runtime(),
                 movie.posterPath(),

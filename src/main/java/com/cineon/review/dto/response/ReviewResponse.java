@@ -17,7 +17,7 @@ public record ReviewResponse(
         LocalDateTime updatedAt,
         boolean isOwner,
         boolean isUpdated,
-        AuthorSummary writer
+        AuthorSummary author
 ) {
     public static ReviewResponse from(
             Review review,

@@ -2,6 +2,8 @@ package com.cineon.review;
 
 import com.cineon.enums.ReviewStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,5 +30,16 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
             Long movieId,
             ReviewStatus status,
             Long userId
+    );
+
+    @Query("""
+    SELECT AVG(r.rating)
+    FROM Review r
+    WHERE r.movie.id = :movieId
+      AND r.status = :status
+    """)
+    Optional<Double> findAverageRatingByMovieIdAndStatus(
+            @Param("movieId") Long movieId,
+            @Param("status") ReviewStatus status
     );
 }

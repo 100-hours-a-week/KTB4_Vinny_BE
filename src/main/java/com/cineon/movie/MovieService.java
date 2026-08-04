@@ -1,5 +1,6 @@
 package com.cineon.movie;
 
+import com.cineon.enums.ReviewStatus;
 import com.cineon.movie.dto.response.MovieDetailResponse;
 import com.cineon.movie.dto.response.MovieListResponse;
 import com.cineon.movie.dto.response.MovieSummaryResponse;
@@ -9,12 +10,14 @@ import com.cineon.movie.tmdb.dto.TmdbGenre;
 import com.cineon.movie.tmdb.dto.TmdbMovieDetail;
 import com.cineon.movie.tmdb.dto.TmdbMoviePage;
 import com.cineon.movie.tmdb.dto.TmdbMovieSummary;
+import com.cineon.review.ReviewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +28,7 @@ public class MovieService {
 
     private final TmdbClient tmdbClient;
     private final MovieRepository movieRepository;
+    private final ReviewRepository reviewRepository;
 
     public MovieListResponse getFeaturedMovies(int limit) {
         validatePreviewLimit(limit);
@@ -77,16 +81,36 @@ public class MovieService {
 
     public MovieDetailResponse getMovieDetail(Long tmdbMovieId) {
         validateTmdbMovieId(tmdbMovieId);
-        TmdbMovieDetail detail = tmdbClient.getMovieDetail(tmdbMovieId);
-        int reviewCount = movieRepository.findByTmdbMovieId(tmdbMovieId)
+
+        TmdbMovieDetail detail =
+                tmdbClient.getMovieDetail(tmdbMovieId);
+
+        Optional<Movie> movieOptional =
+                movieRepository.findByTmdbMovieId(tmdbMovieId);
+
+        double cineonRating = movieOptional
+                .map(movie -> reviewRepository
+                        .findAverageRatingByMovieIdAndStatus(
+                                movie.getId(),
+                                ReviewStatus.ACTIVE
+                        )
+                        .orElse(0.0))
+                .map(average -> Math.round(average * 10) / 10.0)
+                .orElse(0.0);
+
+        int reviewCount = movieOptional
                 .map(Movie::getReviewCount)
                 .orElse(0);
 
-        return MovieDetailResponse.from(detail, reviewCount);
+        return MovieDetailResponse.from(
+                detail,
+                cineonRating,
+                reviewCount
+        );
     }
 
     /**
-     * 리뷰 최초 작성 시 호출한다. 조회만 한 영화는 DB에 저장하지 않는다.
+     * 리뷰 최초 작성 시 호출, 조회만 한 영화는 DB에 저장하지 않음.
      */
     @Transactional
     public Movie findOrCreateForReview(Long tmdbMovieId) {

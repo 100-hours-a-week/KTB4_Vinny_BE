@@ -73,6 +73,7 @@ public class SecurityConfig {
                                 "/public/**",
                                 "/images/**"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/profile-images/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/movies", "/movies/*").permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,

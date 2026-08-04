@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 
 public record ReviewRequest(
         @NotBlank(message = "리뷰 내용을 입력해주세요.")
-        @Size(max = 500, message = "리뷰 내용은 500자 이하여야 합니다.")
+        @Size(max = 1000, message = "리뷰 내용은 1000자 이하여야 합니다.")
         String content,
 
         @NotNull(message = "평점을 입력해주세요.")

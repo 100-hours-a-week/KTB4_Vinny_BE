@@ -30,8 +30,7 @@ public class Review {
     @Column(name = "review_id", nullable = false, updatable = false)
     private Long id;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, length = 1000)
     private String content;
 
     @Column(nullable = false)

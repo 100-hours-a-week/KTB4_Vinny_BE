@@ -27,6 +27,33 @@ public class TmdbClient {
         return getMoviePage("/movie/now_playing", page);
     }
 
+    public TmdbMoviePage searchMovies(String query, int page) {
+        validateConfiguration();
+
+        try {
+            TmdbMoviePage response = tmdbRestClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/search/movie")
+                            .queryParam("query", query)
+                            .queryParam("language", properties.language())
+                            .queryParam("region", properties.region())
+                            .queryParam("page", page)
+                            .build())
+                    .headers(headers -> headers.setBearerAuth(properties.accessToken()))
+                    .retrieve()
+                    .body(TmdbMoviePage.class);
+
+            if (response == null) {
+                throw new TmdbApiException(ErrorCode.TMDB_API_ERROR);
+            }
+            return response;
+        } catch (RestClientResponseException exception) {
+            throw mapException(exception.getStatusCode());
+        } catch (RestClientException exception) {
+            throw new TmdbApiException(ErrorCode.TMDB_API_ERROR);
+        }
+    }
+
     public TmdbMovieDetail getMovieDetail(Long tmdbMovieId) {
         validateConfiguration();
 

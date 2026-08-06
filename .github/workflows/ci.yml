@@ -1,9 +1,12 @@
 name: CI
 
 on:
-  push:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+  push:
+    branches-ignore:
+      - main
 
 permissions:
   contents: read
@@ -28,6 +31,6 @@ jobs:
 
       - name: Run tests
         env:
-          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          JWT_SECRET_KEY: dGVzdC1qd3Qtc2VjcmV0LWtleS1mb3ItY2ktdGVzdGluZy0xMjM0NTY3ODkw
           TMDB_ACCESS_TOKEN: ci-only-placeholder
-        run: ./gradlew test --no-daemon
+        run: ./gradlew check --no-daemon

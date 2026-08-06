@@ -34,9 +34,9 @@ jobs:
 
       - name: Run tests
         env:
-          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          JWT_SECRET_KEY: dGVzdC1qd3Qtc2VjcmV0LWtleS1mb3ItY2ktdGVzdGluZy0xMjM0NTY3ODkw
           TMDB_ACCESS_TOKEN: ci-only-placeholder
-        run: ./gradlew test --no-daemon
+        run: ./gradlew check --no-daemon
 
   build-and-push:
     needs: test
@@ -91,4 +91,12 @@ jobs:
           EC2_DEPLOY_PATH: ${{ secrets.EC2_DEPLOY_PATH }}
         run: |
           ssh -i ~/.ssh/ec2_key -p "$EC2_SSH_PORT" "$EC2_USERNAME@$EC2_HOST" \
-            "cd '$EC2_DEPLOY_PATH' && sudo docker compose pull backend && sudo docker compose up -d --no-deps backend"
+            "cd '$EC2_DEPLOY_PATH' && \
+             sudo docker compose pull backend && \
+             sudo docker compose up -d --no-deps backend && \
+             for attempt in \$(seq 1 12); do \
+               if sudo docker compose exec -T backend curl --fail --silent http://localhost:8080/api/actuator/health > /dev/null; then exit 0; fi; \
+               sleep 5; \
+             done; \
+             sudo docker compose logs --tail=100 backend; \
+             exit 1"

@@ -82,6 +82,7 @@ public class SecurityConfig {
                                 "/sign-up",
                                 "/login",
                                 "/csrf",
+                                "/actuator/health",
                                 "/public/**",
                                 "/images/**"
                         ).permitAll()

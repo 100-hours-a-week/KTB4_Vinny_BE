@@ -7,6 +7,7 @@ import com.cineon.movie.tmdb.dto.TmdbGenre;
 import com.cineon.movie.tmdb.dto.TmdbMovieDetail;
 import com.cineon.movie.tmdb.dto.TmdbMoviePage;
 import com.cineon.movie.tmdb.dto.TmdbMovieSummary;
+import com.cineon.review.ReviewRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,11 +31,14 @@ class MovieServiceTest {
     @Mock
     private MovieRepository movieRepository;
 
+    @Mock
+    private ReviewRepository reviewRepository;
+
     private MovieService movieService;
 
     @BeforeEach
     void setUp() {
-        movieService = new MovieService(tmdbClient, movieRepository);
+        movieService = new MovieService(tmdbClient, movieRepository, reviewRepository);
     }
 
     @Test
@@ -109,6 +113,24 @@ class MovieServiceTest {
                 .isInstanceOf(MovieBadRequestException.class);
         assertThatThrownBy(() -> movieService.getMovies(1, 41))
                 .isInstanceOf(MovieBadRequestException.class);
+    }
+
+    @Test
+    void 검색어의_앞뒤공백을_제거하고_검색결과를_반환한다() {
+        when(tmdbClient.searchMovies("기생충", 1)).thenReturn(page(1, 1, 1, 1));
+
+        MovieListResponse response = movieService.searchMovies("  기생충  ", 1, 20);
+
+        assertThat(response.movies()).hasSize(20);
+        assertThat(response.hasNext()).isFalse();
+        verify(tmdbClient).searchMovies("기생충", 1);
+    }
+
+    @Test
+    void 빈_검색어는_거절한다() {
+        assertThatThrownBy(() -> movieService.searchMovies("   ", 1, 20))
+                .isInstanceOf(MovieBadRequestException.class);
+        verifyNoInteractions(tmdbClient);
     }
 
     private TmdbMoviePage page(int page, int totalResults, int totalPages, int firstId) {

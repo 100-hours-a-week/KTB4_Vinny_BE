@@ -1,6 +1,7 @@
 package com.cineon.config;
 
 import com.cineon.auth.JwtFilter;
+import com.cineon.auth.LoginFailureHandler;
 import com.cineon.auth.LoginFilter;
 import com.cineon.auth.LoginSuccessHandler;
 import com.cineon.auth.RestAuthenticationEntryPoint;
@@ -35,6 +36,7 @@ public class SecurityConfig {
 
     private final AuthenticationConfiguration authenticationConfiguration;
     private final LoginSuccessHandler loginSuccessHandler;
+    private final LoginFailureHandler loginFailureHandler;
     private final JwtFilter jwtFilter;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
 
@@ -77,6 +79,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/error",
                                 "/h2-console",
                                 "/h2-console/**",
                                 "/sign-up",
@@ -113,7 +116,14 @@ public class SecurityConfig {
 
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
 
-                .addFilterBefore(new LoginFilter(authenticationManager(authenticationConfiguration), loginSuccessHandler), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(
+                        new LoginFilter(
+                                authenticationManager(authenticationConfiguration),
+                                loginSuccessHandler,
+                                loginFailureHandler
+                        ),
+                        JwtFilter.class
+                )
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)

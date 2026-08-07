@@ -1,7 +1,5 @@
 package com.cineon.auth;
 import com.cineon.user.dto.request.LoginRequest;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -12,6 +10,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -26,14 +25,14 @@ public class LoginFilter extends AbstractAuthenticationProcessingFilter {
     private static final RequestMatcher DEFAULT_ANT_PATH_REQUEST_MATCHER = PathPatternRequestMatcher.withDefaults()
             .matcher(HttpMethod.POST, "/login");
 
-    private final AuthenticationSuccessHandler authenticationSuccessHandler;
-
     public LoginFilter(
             AuthenticationManager authenticationManager,
-            AuthenticationSuccessHandler authenticationSuccessHandler
+            AuthenticationSuccessHandler authenticationSuccessHandler,
+            AuthenticationFailureHandler authenticationFailureHandler
     ) {
         super(DEFAULT_ANT_PATH_REQUEST_MATCHER, authenticationManager);
-        this.authenticationSuccessHandler = authenticationSuccessHandler;
+        setAuthenticationSuccessHandler(authenticationSuccessHandler);
+        setAuthenticationFailureHandler(authenticationFailureHandler);
     }
 
     @Override
@@ -68,11 +67,4 @@ public class LoginFilter extends AbstractAuthenticationProcessingFilter {
     protected void setDetails(HttpServletRequest request, UsernamePasswordAuthenticationToken authRequest) {
         authRequest.setDetails(this.authenticationDetailsSource.buildDetails(request));
     }
-
-    @Override
-    protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain,
-                                            Authentication authResult) throws IOException, ServletException {
-        authenticationSuccessHandler.onAuthenticationSuccess(request, response, authResult);
-    }
-
 }

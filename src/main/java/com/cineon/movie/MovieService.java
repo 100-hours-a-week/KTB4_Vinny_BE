@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntFunction;
 
 @Service
 @RequiredArgsConstructor
@@ -47,12 +48,35 @@ public class MovieService {
     public MovieListResponse getMovies(int page, int limit) {
         validatePagination(page, limit);
 
+        return getPaginatedMovies(page, limit, tmdbClient::getPopularMovies);
+    }
+
+    public MovieListResponse searchMovies(String query, int page, int limit) {
+        validatePagination(page, limit);
+        if (query == null || query.isBlank()) {
+            throw new MovieBadRequestException();
+        }
+
+        String normalizedQuery = query.trim();
+        return getPaginatedMovies(
+                page,
+                limit,
+                tmdbPage -> tmdbClient.searchMovies(normalizedQuery, tmdbPage)
+        );
+    }
+
+    private MovieListResponse getPaginatedMovies(
+            int page,
+            int limit,
+            IntFunction<TmdbMoviePage> pageFetcher
+    ) {
+
         long startIndex = (long) (page - 1) * limit;
         int tmdbPage = (int) (startIndex / TMDB_PAGE_SIZE) + 1;
         int firstPageOffset = (int) (startIndex % TMDB_PAGE_SIZE);
         List<TmdbMovieSummary> collected = new ArrayList<>(limit);
 
-        TmdbMoviePage currentPage = tmdbClient.getPopularMovies(tmdbPage);
+        TmdbMoviePage currentPage = pageFetcher.apply(tmdbPage);
         int totalResults = currentPage.totalResults();
         int totalPages = currentPage.totalPages();
         int offset = firstPageOffset;
@@ -66,13 +90,15 @@ public class MovieService {
             tmdbPage++;
             offset = 0;
             if (collected.size() < limit && tmdbPage <= totalPages) {
-                currentPage = tmdbClient.getPopularMovies(tmdbPage);
+                currentPage = pageFetcher.apply(tmdbPage);
             }
         }
 
         boolean hasNext = startIndex + collected.size() < totalResults;
         return new MovieListResponse(
-                collected.stream().map(MovieSummaryResponse::from).toList(),
+                collected.stream()
+                        .map(MovieSummaryResponse::from)
+                        .toList(),
                 page,
                 hasNext ? page + 1 : null,
                 hasNext

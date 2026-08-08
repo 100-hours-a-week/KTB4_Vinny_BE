@@ -56,4 +56,16 @@ public class MovieController {
                 "GET_MOVIE_DETAIL_SUCCESS"
         );
     }
+
+    @GetMapping("/search")
+    public ApiResponse<MovieListResponse> searchMovies(
+            @RequestParam String query,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int limit
+    ) {
+        return ApiResponse.success(
+                movieService.searchMovies(query, page, limit),
+                "SEARCH_MOVIES_SUCCESS"
+        );
+    }
 }

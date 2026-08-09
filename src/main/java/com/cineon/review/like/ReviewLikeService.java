@@ -32,7 +32,7 @@ public class ReviewLikeService {
         validateIds(tmdbMovieId, reviewId);
 
         Review review = reviewRepository
-                .findByIdAndMovieTmdbMovieIdAndStatus(
+                .findWithLockByIdAndMovieTmdbMovieIdAndStatus(
                         reviewId,
                         tmdbMovieId,
                         ReviewStatus.ACTIVE

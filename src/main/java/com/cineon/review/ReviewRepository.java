@@ -1,8 +1,10 @@
 package com.cineon.review;
 
 import com.cineon.enums.ReviewStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -14,7 +16,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     Optional<Review> findByIdAndStatus(Long reviewId, ReviewStatus status);
 
-    Optional<Review> findByIdAndMovieTmdbMovieIdAndStatus(
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Review> findWithLockByIdAndMovieTmdbMovieIdAndStatus(
             Long reviewId,
             Long tmdbMovieId,
             ReviewStatus status

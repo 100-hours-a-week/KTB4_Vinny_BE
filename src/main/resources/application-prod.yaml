@@ -1,3 +1,6 @@
+server:
+  forward-headers-strategy: framework
+
 spring:
   config:
     activate:
@@ -37,7 +40,7 @@ logging:
 app:
   auth:
     cookie:
-      secure: ${COOKIE_SECURE:false}
+      secure: ${COOKIE_SECURE:true}
   storage:
     bucket: ${S3_BUCKET}
     region: ${AWS_REGION:ap-northeast-2}

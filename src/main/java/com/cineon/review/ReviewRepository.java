@@ -1,6 +1,7 @@
 package com.cineon.review;
 
 import com.cineon.enums.ReviewStatus;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,6 +14,13 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     Optional<Review> findByIdAndStatus(Long reviewId, ReviewStatus status);
 
+    Optional<Review> findByIdAndMovieTmdbMovieIdAndStatus(
+            Long reviewId,
+            Long tmdbMovieId,
+            ReviewStatus status
+    );
+
+    @EntityGraph(attributePaths = "user")
     Optional<Review> findByUserIdAndMovieIdAndStatus(
             Long userId,
             Long movieId,
@@ -21,11 +29,13 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     long countByMovieIdAndStatus(Long movieId, ReviewStatus status);
 
+    @EntityGraph(attributePaths = "user")
     List<Review> findByMovieIdAndStatusOrderByIdDesc(
             Long movieId,
             ReviewStatus status
     );
 
+    @EntityGraph(attributePaths = "user")
     List<Review> findByMovieIdAndStatusAndUserIdNotOrderByIdDesc(
             Long movieId,
             ReviewStatus status,

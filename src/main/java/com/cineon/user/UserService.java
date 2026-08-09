@@ -1,6 +1,7 @@
 package com.cineon.user;
 
 import com.cineon.enums.UserStatus;
+import com.cineon.review.like.ReviewLikeRepository;
 import com.cineon.user.dto.request.UserCreateRequest;
 import com.cineon.user.dto.request.UserUpdatePasswordRequest;
 import com.cineon.user.dto.request.UserUpdateProfileRequest;
@@ -21,6 +22,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ProfileImageStorage profileImageStorage;
+    private final ReviewLikeRepository reviewLikeRepository;
 
     public User findById(Long userId) {
         return userRepository.findById(userId)
@@ -113,6 +115,8 @@ public class UserService {
     @Transactional
     public void deleteUser(Long id){
         User user = findById(id);
+
+        reviewLikeRepository.deleteAllByUserId(id);
 
         if (user.getProfileImage() != null) {
             profileImageStorage.delete(user.getProfileImage());

@@ -11,6 +11,7 @@ import com.cineon.review.exception.DuplicateReviewException;
 import com.cineon.review.exception.NotReviewOwnerException;
 import com.cineon.review.exception.ReviewBadRequestException;
 import com.cineon.review.exception.ReviewNotFoundException;
+import com.cineon.review.like.ReviewLikeRepository;
 import com.cineon.user.User;
 import com.cineon.user.UserService;
 import com.cineon.user.image.ProfileImageStorage;
@@ -19,8 +20,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +36,7 @@ public class ReviewService {
     private final MovieService movieService;
     private final UserService userService;
     private final ProfileImageStorage profileImageStorage;
+    private final ReviewLikeRepository reviewLikeRepository;
 
     @Transactional
     public void createReview(
@@ -72,6 +78,22 @@ public class ReviewService {
             Long tmdbMovieId,
             Long currentUserId
     ) {
+        return getReviews(tmdbMovieId, currentUserId, ReviewSort.LATEST);
+    }
+
+    public ReviewListResponse getReviews(
+            Long tmdbMovieId,
+            Long currentUserId,
+            String sort
+    ) {
+        return getReviews(tmdbMovieId, currentUserId, ReviewSort.from(sort));
+    }
+
+    private ReviewListResponse getReviews(
+            Long tmdbMovieId,
+            Long currentUserId,
+            ReviewSort sort
+    ) {
         validateTmdbMovieId(tmdbMovieId);
 
         Optional<Movie> movieOptional = movieRepository.findByTmdbMovieId(tmdbMovieId);
@@ -82,21 +104,47 @@ public class ReviewService {
         Movie movie = movieOptional.get();
         long totalReviews =
                 reviewRepository.countByMovieIdAndStatus(movie.getId(), ReviewStatus.ACTIVE);
-        List<Review> reviews = findReviews(movie.getId(), currentUserId);
-        List<ReviewResponse> responses = new ArrayList<>(reviews.size() + 1);
+        List<Review> reviews = new ArrayList<>(findReviews(movie.getId(), currentUserId));
+        List<Review> orderedReviews = new ArrayList<>(reviews.size() + 1);
 
         if (currentUserId != null) {
             reviewRepository.findByUserIdAndMovieIdAndStatus(
                     currentUserId,
                     movie.getId(),
                     ReviewStatus.ACTIVE
-            ).map(review -> toReviewResponse(review, currentUserId))
-                    .ifPresent(responses::add);
+            ).ifPresent(orderedReviews::add);
         }
 
-        reviews.stream()
-                .map(review -> toReviewResponse(review, currentUserId))
-                .forEach(responses::add);
+        orderedReviews.addAll(reviews);
+
+        Map<Long, Long> likeCounts = findLikeCounts(orderedReviews);
+
+        if (sort == ReviewSort.LIKES) {
+            reviews.sort(
+                    Comparator
+                            .comparingLong(
+                                    (Review review) -> likeCounts.getOrDefault(review.getId(), 0L)
+                            )
+                            .reversed()
+                            .thenComparing(Review::getId, Comparator.reverseOrder())
+            );
+
+            orderedReviews.subList(
+                    orderedReviews.size() - reviews.size(),
+                    orderedReviews.size()
+            ).clear();
+            orderedReviews.addAll(reviews);
+        }
+
+        Set<Long> likedReviewIds = findLikedReviewIds(orderedReviews, currentUserId);
+        List<ReviewResponse> responses = orderedReviews.stream()
+                .map(review -> toReviewResponse(
+                        review,
+                        currentUserId,
+                        likedReviewIds.contains(review.getId()),
+                        likeCounts.getOrDefault(review.getId(), 0L)
+                ))
+                .toList();
 
         return new ReviewListResponse(totalReviews, responses);
     }
@@ -111,13 +159,16 @@ public class ReviewService {
         validateOwner(review, userId);
         review.update(request.content().trim(), request.rating());
         reviewRepository.flush();
-        return toReviewResponse(review, userId);
+        boolean liked = reviewLikeRepository.existsByUserIdAndReviewId(userId, reviewId);
+        long likeCount = reviewLikeRepository.countByReviewId(reviewId);
+        return toReviewResponse(review, userId, liked, likeCount);
     }
 
     @Transactional
     public void deleteReview(Long userId, Long reviewId) {
         Review review = findActiveReview(reviewId);
         validateOwner(review, userId);
+        reviewLikeRepository.deleteAllByReviewId(reviewId);
         review.delete();
         review.getMovie().decreaseReviewCount();
     }
@@ -149,11 +200,49 @@ public class ReviewService {
                 .orElseThrow(ReviewNotFoundException::new);
     }
 
-    private ReviewResponse toReviewResponse(Review review, Long currentUserId) {
+    private Set<Long> findLikedReviewIds(List<Review> reviews, Long currentUserId) {
+        if (currentUserId == null || reviews.isEmpty()) {
+            return Set.of();
+        }
+
+        List<Long> reviewIds = reviews.stream()
+                .map(Review::getId)
+                .toList();
+        return reviewLikeRepository.findLikedReviewIds(currentUserId, reviewIds);
+    }
+
+    private Map<Long, Long> findLikeCounts(List<Review> reviews) {
+        if (reviews.isEmpty()) {
+            return Map.of();
+        }
+
+        List<Long> reviewIds = reviews.stream()
+                .map(Review::getId)
+                .toList();
+        Map<Long, Long> likeCounts = new HashMap<>();
+        for (ReviewLikeRepository.LikeCount count
+                : reviewLikeRepository.countLikesByReviewIds(reviewIds)) {
+            likeCounts.put(count.getReviewId(), count.getLikeCount());
+        }
+        return likeCounts;
+    }
+
+    private ReviewResponse toReviewResponse(
+            Review review,
+            Long currentUserId,
+            boolean liked,
+            long likeCount
+    ) {
         String profileImage = profileImageStorage.getUrl(
                 review.getUser().getProfileImage()
         );
-        return ReviewResponse.from(review, currentUserId, profileImage);
+        return ReviewResponse.from(
+                review,
+                currentUserId,
+                profileImage,
+                liked,
+                likeCount
+        );
     }
 
     private void validateOwner(Review review, Long userId) {

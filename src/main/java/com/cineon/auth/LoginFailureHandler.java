@@ -28,10 +28,11 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
             AuthenticationException exception
     ) throws IOException, ServletException {
         ErrorCode errorCode = ErrorCode.LOGIN_INPUT_INVALID;
+        ApiResponse<Void> apiResponse = ApiResponse.fail(errorCode);
 
         response.setStatus(errorCode.getStatus().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        objectMapper.writeValue(response.getWriter(), ApiResponse.fail(errorCode));
+        objectMapper.writeValue(response.getWriter(), apiResponse);
     }
 }

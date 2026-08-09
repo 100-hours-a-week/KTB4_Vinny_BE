@@ -20,18 +20,18 @@ class UserController {
     private final UserService userService;
     private final JwtCookieService jwtCookieService;
 
-    @ResponseStatus(value = HttpStatus.CREATED)
     @PostMapping("/sign-up")
+    @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<Void> signUp(
         @Valid @ModelAttribute UserCreateRequest request){
         userService.createUser(request);
-        return ApiResponse.success(null, "회원가입에 성공했습니다.");
+        return ApiResponse.success();
     }
 
     @PostMapping("/logout")
     public ApiResponse<Void> logout(HttpServletResponse response){
         jwtCookieService.deleteAccessToken(response);
-        return ApiResponse.success(null, "로그아웃에 성공했습니다.");
+        return ApiResponse.success();
     }
 
     @GetMapping("/users/me")
@@ -52,7 +52,7 @@ class UserController {
     public ApiResponse<Void> updateUserPassword(@AuthenticationPrincipal CustomUserDetails userDetails,  @Valid @RequestBody UserUpdatePasswordRequest request){
         Long userId = userDetails.getUserId();
         userService.updatePassword(userId, request);
-        return ApiResponse.success(null);
+        return ApiResponse.success();
     }
 
     @DeleteMapping("users/me")
@@ -63,7 +63,7 @@ class UserController {
         Long userId = userDetails.getUserId();
         userService.deleteUser(userId);
         jwtCookieService.deleteAccessToken(response);
-        return ApiResponse.success(null, "탈퇴에 성공했습니다.");
+        return ApiResponse.success();
     }
 
 }

@@ -27,9 +27,15 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
             HttpServletResponse response,
             AuthenticationException authException
     ) throws IOException, ServletException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        Object authErrorCode = request.getAttribute(JwtFilter.JWT_ERROR_CODE_ATTRIBUTE);
+        ErrorCode errorCode = authErrorCode instanceof ErrorCode
+                ? (ErrorCode) authErrorCode
+                : ErrorCode.TOKEN_NOT_FOUND;
+        ApiResponse<Void> apiResponse = ApiResponse.fail(errorCode);
+
+        response.setStatus(errorCode.getStatus().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        objectMapper.writeValue(response.getWriter(), ApiResponse.fail(ErrorCode.TOKEN_NOT_FOUND));
+        objectMapper.writeValue(response.getWriter(), apiResponse);
     }
 }

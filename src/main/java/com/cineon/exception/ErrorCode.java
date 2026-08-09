@@ -12,9 +12,9 @@ public enum ErrorCode {
     MISSING_REQUEST_PARAMETER(HttpStatus.BAD_REQUEST, "입력값이 비었습니다."),
     INVALID_REQUEST_BODY(HttpStatus.BAD_REQUEST, "요청 구조가 잘못되었습니다."),
 
-    EXPIRED_TOKEN(HttpStatus.UNAUTHORIZED, "토큰이 유효하지 않습니다."),
-    INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "서명이 맞지 않는 토큰입니다."),
-    TOKEN_NOT_FOUND(HttpStatus.UNAUTHORIZED, "토큰이 없습니다."),
+    EXPIRED_TOKEN(HttpStatus.UNAUTHORIZED, "인증이 만료되었습니다."),
+    INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "인증 정보가 유효하지 않습니다."),
+    TOKEN_NOT_FOUND(HttpStatus.UNAUTHORIZED, "인증 정보가 없습니다."),
 
     // 영화/TMDB 실패
     MOVIE_BAD_REQUEST(HttpStatus.BAD_REQUEST, "MOVIE_BAD_REQUEST"),

@@ -43,12 +43,13 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
         String accessToken = jwtUtil.createAccessToken(username, role);
         jwtCookieService.addAccessToken(response, accessToken);
 
-        ApiResponse<Void> finalResponse = ApiResponse.success(null, "로그인에 성공했습니다.");
+        ApiResponse<Void> apiResponse = ApiResponse.success();
 
+        response.setStatus(HttpServletResponse.SC_OK);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
-        String json = objectMapper.writeValueAsString(finalResponse);
+        String json = objectMapper.writeValueAsString(apiResponse);
         response.getWriter().write(json);
         response.getWriter().flush();
     }

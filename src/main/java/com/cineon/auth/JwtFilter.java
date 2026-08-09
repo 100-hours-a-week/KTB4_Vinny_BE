@@ -1,9 +1,11 @@
 package com.cineon.auth;
 
 import com.cineon.enums.UserStatus;
+import com.cineon.exception.ErrorCode;
 import com.cineon.user.UserRepository;
 import com.cineon.user.User;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,6 +21,8 @@ import java.io.IOException;
 
 @Component
 public class JwtFilter extends OncePerRequestFilter {
+
+    static final String JWT_ERROR_CODE_ATTRIBUTE = "jwtErrorCode";
 
     private final JwtUtil jwtUtil;
     private final JwtCookieService jwtCookieService;
@@ -57,8 +61,12 @@ public class JwtFilter extends OncePerRequestFilter {
         Claims claims;
         try {
             claims = jwtUtil.getClaims(accessToken);
+        } catch (ExpiredJwtException e) {
+            handleInvalidToken(request, response, ErrorCode.EXPIRED_TOKEN);
+            filterChain.doFilter(request, response);
+            return;
         } catch (JwtException | IllegalArgumentException e) {
-            clearInvalidToken(response);
+            handleInvalidToken(request, response, ErrorCode.INVALID_TOKEN);
             filterChain.doFilter(request, response);
             return;
         }
@@ -67,7 +75,7 @@ public class JwtFilter extends OncePerRequestFilter {
         String tokenType = claims.get("tokenType", String.class);
 
         if (!"ACCESS".equals(tokenType) || email == null) {
-            clearInvalidToken(response);
+            handleInvalidToken(request, response, ErrorCode.INVALID_TOKEN);
             filterChain.doFilter(request, response);
             return;
         }
@@ -75,7 +83,7 @@ public class JwtFilter extends OncePerRequestFilter {
         User user = userRepository.findByEmail(email).orElse(null);
 
         if (user == null || user.getStatus() != UserStatus.ACTIVE) {
-            clearInvalidToken(response);
+            handleInvalidToken(request, response, ErrorCode.INVALID_TOKEN);
             filterChain.doFilter(request, response);
             return;
         }
@@ -93,7 +101,12 @@ public class JwtFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private void clearInvalidToken(HttpServletResponse response) {
+    private void handleInvalidToken(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            ErrorCode errorCode
+    ) {
+        request.setAttribute(JWT_ERROR_CODE_ATTRIBUTE, errorCode);
         SecurityContextHolder.clearContext();
         jwtCookieService.deleteAccessToken(response);
     }

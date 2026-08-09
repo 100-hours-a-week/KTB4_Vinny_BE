@@ -59,7 +59,7 @@ public class LoginFilter extends AbstractAuthenticationProcessingFilter {
             return this.getAuthenticationManager().authenticate(authRequest);
 
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new AuthenticationServiceException("로그인 요청 구조가 올바르지 않습니다.", e);
         }
 
     }

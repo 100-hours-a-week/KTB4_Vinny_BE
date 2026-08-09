@@ -26,8 +26,7 @@ public class MovieController {
     ) {
         if (Boolean.TRUE.equals(featured)) {
             return ApiResponse.success(
-                    movieService.getFeaturedMovies(limit),
-                    "GET_FEATURED_MOVIES_SUCCESS"
+                    movieService.getFeaturedMovies(limit)
             );
         }
 
@@ -36,14 +35,12 @@ public class MovieController {
                 throw new MovieBadRequestException();
             }
             return ApiResponse.success(
-                    movieService.getPopularMovies(limit),
-                    "GET_POPULAR_MOVIES_SUCCESS"
+                    movieService.getPopularMovies(limit)
             );
         }
 
         return ApiResponse.success(
-                movieService.getMovies(page, limit),
-                "GET_INFINITE_SCROLL_MOVIES_SUCCESS"
+                movieService.getMovies(page, limit)
         );
     }
 
@@ -52,8 +49,7 @@ public class MovieController {
             @PathVariable Long tmdbMovieId
     ) {
         return ApiResponse.success(
-                movieService.getMovieDetail(tmdbMovieId),
-                "GET_MOVIE_DETAIL_SUCCESS"
+                movieService.getMovieDetail(tmdbMovieId)
         );
     }
 
@@ -64,8 +60,7 @@ public class MovieController {
             @RequestParam(defaultValue = "20") int limit
     ) {
         return ApiResponse.success(
-                movieService.searchMovies(query, page, limit),
-                "SEARCH_MOVIES_SUCCESS"
+                movieService.searchMovies(query, page, limit)
         );
     }
 }

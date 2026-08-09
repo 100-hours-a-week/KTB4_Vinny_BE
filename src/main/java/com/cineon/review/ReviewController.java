@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,7 +31,7 @@ public class ReviewController {
             @Valid @RequestBody ReviewRequest request
     ) {
         reviewService.createReview(userDetails.getUserId(), tmdbMovieId, request);
-        return ApiResponse.success(null, "CREATE_REVIEW_SUCCESS");
+        return ApiResponse.success();
     }
 
     @GetMapping("/movies/{tmdbMovieId}/reviews")
@@ -41,8 +41,7 @@ public class ReviewController {
     ) {
         Long currentUserId = userDetails == null ? null : userDetails.getUserId();
         return ApiResponse.success(
-                reviewService.getReviews(tmdbMovieId, currentUserId),
-                "GET_REVIEWS_SUCCESS"
+                reviewService.getReviews(tmdbMovieId, currentUserId)
         );
     }
 
@@ -53,8 +52,7 @@ public class ReviewController {
             @Valid @RequestBody ReviewRequest request
     ) {
         return ApiResponse.success(
-                reviewService.updateReview(userDetails.getUserId(), reviewId, request),
-                "UPDATE_REVIEW_SUCCESS"
+                reviewService.updateReview(userDetails.getUserId(), reviewId, request)
         );
     }
 
@@ -64,6 +62,6 @@ public class ReviewController {
             @PathVariable Long reviewId
     ) {
         reviewService.deleteReview(userDetails.getUserId(), reviewId);
-        return ApiResponse.success(null, "DELETE_REVIEW_SUCCESS");
+        return ApiResponse.success();
     }
 }

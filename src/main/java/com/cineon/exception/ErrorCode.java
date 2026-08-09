@@ -35,7 +35,11 @@ public enum ErrorCode {
     REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND, "리뷰를 찾을 수 없습니다."),
     DUPLICATE_REVIEW(HttpStatus.CONFLICT, "이미 작성한 리뷰가 있습니다."),
     NOT_REVIEW_OWNER(HttpStatus.FORBIDDEN, "본인이 작성한 리뷰만 수정/삭제할 수 있습니다."),
-    REVIEW_BAD_REQUEST(HttpStatus.BAD_REQUEST, "리뷰 요청값이 올바르지 않습니다.");
+    REVIEW_BAD_REQUEST(HttpStatus.BAD_REQUEST, "리뷰 요청값이 올바르지 않습니다."),
+
+    // 리뷰 좋아요 실패
+    REVIEW_LIKE_BAD_REQUEST(HttpStatus.BAD_REQUEST, "리뷰 좋아요 요청값이 올바르지 않습니다."),
+    REVIEW_LIKE_CONFLICT(HttpStatus.CONFLICT, "리뷰 좋아요 처리 중 충돌이 발생했습니다.");
 
     private final HttpStatus status;
     private final String message;

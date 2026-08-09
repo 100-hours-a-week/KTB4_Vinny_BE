@@ -16,16 +16,21 @@ public record ReviewResponse(
         @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
         LocalDateTime updatedAt,
         boolean isOwner,
+        boolean isLiked,
+        long likeCount,
         boolean isUpdated,
         AuthorSummary author
 ) {
     public static ReviewResponse from(
             Review review,
             Long currentUserId,
-            String profileImage
+            String profileImage,
+            boolean liked,
+            long likeCount
     ) {
         boolean owner = currentUserId != null
                 && currentUserId.equals(review.getUser().getId());
+
         boolean updated = review.getCreatedAt() != null
                 && review.getUpdatedAt() != null
                 && review.getUpdatedAt().isAfter(review.getCreatedAt());
@@ -37,6 +42,8 @@ public record ReviewResponse(
                 review.getCreatedAt(),
                 review.getUpdatedAt(),
                 owner,
+                liked,
+                likeCount,
                 updated,
                 AuthorSummary.from(review.getUser(), profileImage)
         );

@@ -39,7 +39,14 @@ public enum ErrorCode {
 
     // 리뷰 좋아요 실패
     REVIEW_LIKE_BAD_REQUEST(HttpStatus.BAD_REQUEST, "리뷰 좋아요 요청값이 올바르지 않습니다."),
-    REVIEW_LIKE_CONFLICT(HttpStatus.CONFLICT, "리뷰 좋아요 처리 중 충돌이 발생했습니다.");
+    REVIEW_LIKE_CONFLICT(HttpStatus.CONFLICT, "리뷰 좋아요 처리 중 충돌이 발생했습니다."),
+
+    // 보고 싶어요 실패
+    WATCHLIST_NOT_FOUND(HttpStatus.NOT_FOUND, "폴더를 찾을 수 없습니다."),
+    WATCHLIST_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "폴더에서 해당 영화를 찾을 수 없습니다."),
+    DUPLICATE_WATCHLIST_NAME(HttpStatus.CONFLICT, "같은 이름의 폴더가 이미 있습니다."),
+    DUPLICATE_WATCHLIST_ITEM(HttpStatus.CONFLICT, "이미 해당 폴더에 추가된 영화입니다."),
+    WATCHLIST_BAD_REQUEST(HttpStatus.BAD_REQUEST, "보고 싶어요 요청값이 올바르지 않습니다.");
 
     private final HttpStatus status;
     private final String message;

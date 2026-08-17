@@ -86,6 +86,7 @@ public class WatchlistService {
     @Transactional
     public void deleteWatchlist(Long userId, Long watchlistId) {
         Watchlist watchlist = findOwnedWatchlist(userId, watchlistId);
+        watchlistItemRepository.deleteAllByWatchlistId(watchlist.getId());
         watchlistRepository.delete(watchlist);
     }
 

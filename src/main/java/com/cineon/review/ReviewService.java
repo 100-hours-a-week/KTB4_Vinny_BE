@@ -168,8 +168,9 @@ public class ReviewService {
     public void deleteReview(Long userId, Long reviewId) {
         Review review = findActiveReview(reviewId);
         validateOwner(review, userId);
-        reviewLikeRepository.deleteAllByReviewId(reviewId);
         review.delete();
+        reviewRepository.flush();
+        reviewLikeRepository.deleteAllByReviewId(reviewId);
         review.getMovie().decreaseReviewCount();
     }
 

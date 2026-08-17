@@ -3,8 +3,9 @@ package com.cineon.review.like;
 import com.cineon.auth.CustomUserDetails;
 import com.cineon.response.ApiResponse;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,15 +19,27 @@ public class ReviewLikeController {
         this.reviewLikeService = reviewLikeService;
     }
 
-    @PostMapping
-    public ApiResponse<ReviewLikeResponse> reviewLike(
+    @PutMapping
+    public ApiResponse<ReviewLikeResponse> likeReview(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable Long tmdbMovieId,
             @PathVariable Long reviewId
             ) {
         Long userId = customUserDetails.getUserId();
         return ApiResponse.success(
-                reviewLikeService.toggleLike(userId, tmdbMovieId, reviewId)
+                reviewLikeService.likeReview(userId, tmdbMovieId, reviewId)
+        );
+    }
+
+    @DeleteMapping
+    public ApiResponse<ReviewLikeResponse> unlikeReview(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long tmdbMovieId,
+            @PathVariable Long reviewId
+    ) {
+        Long userId = customUserDetails.getUserId();
+        return ApiResponse.success(
+                reviewLikeService.unlikeReview(userId, tmdbMovieId, reviewId)
         );
     }
 }

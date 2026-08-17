@@ -1,16 +1,12 @@
 package com.cineon.review.like;
 
 import com.cineon.enums.ReviewStatus;
-import com.cineon.review.Review;
 import com.cineon.review.ReviewRepository;
 import com.cineon.review.exception.ReviewNotFoundException;
 import com.cineon.review.like.exception.ReviewLikeBadRequestException;
-import com.cineon.review.like.exception.ReviewLikeConflictException;
-import com.cineon.user.User;
 import com.cineon.user.UserRepository;
 import com.cineon.user.exception.UserNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,38 +20,51 @@ public class ReviewLikeService {
     private final ReviewLikeRepository reviewLikeRepository;
 
     @Transactional
-    public ReviewLikeResponse toggleLike(
+    public ReviewLikeResponse likeReview(
+            Long userId,
+            Long tmdbMovieId,
+            Long reviewId
+    ) {
+        validateLikeTarget(userId, tmdbMovieId, reviewId);
+        reviewLikeRepository.insertIfAbsent(userId, reviewId);
+        return createResponse(userId, reviewId);
+    }
+
+    @Transactional
+    public ReviewLikeResponse unlikeReview(
+            Long userId,
+            Long tmdbMovieId,
+            Long reviewId
+    ) {
+        validateLikeTarget(userId, tmdbMovieId, reviewId);
+        reviewLikeRepository.deleteIfPresent(userId, reviewId);
+        return createResponse(userId, reviewId);
+    }
+
+    private void validateLikeTarget(
             Long userId,
             Long tmdbMovieId,
             Long reviewId
     ) {
         validateIds(tmdbMovieId, reviewId);
-
-        Review review = reviewRepository
-                .findWithLockByIdAndMovieTmdbMovieIdAndStatus(
+        userRepository.findById(userId)
+                .orElseThrow(UserNotFoundException::new);
+        reviewRepository
+                .findForLikeByIdAndMovieTmdbMovieIdAndStatus(
                         reviewId,
                         tmdbMovieId,
                         ReviewStatus.ACTIVE
                 )
                 .orElseThrow(ReviewNotFoundException::new);
+    }
 
-        boolean liked;
-        if (reviewLikeRepository.existsByUserIdAndReviewId(userId, reviewId)) {
-            reviewLikeRepository.deleteByUserIdAndReviewId(userId, reviewId);
-            liked = false;
-        } else {
-            User user = userRepository.findById(userId)
-                    .orElseThrow(UserNotFoundException::new);
-            try {
-                reviewLikeRepository.saveAndFlush(new ReviewLike(user, review));
-            } catch (DataIntegrityViolationException exception) {
-                throw new ReviewLikeConflictException();
-            }
-            liked = true;
-        }
-
-        reviewLikeRepository.flush();
+    private ReviewLikeResponse createResponse(
+            Long userId,
+            Long reviewId
+    ) {
+        boolean liked = reviewLikeRepository.existsByUserIdAndReviewId(userId, reviewId);
         long likeCount = reviewLikeRepository.countByReviewId(reviewId);
+
         return new ReviewLikeResponse(liked, likeCount);
     }
 

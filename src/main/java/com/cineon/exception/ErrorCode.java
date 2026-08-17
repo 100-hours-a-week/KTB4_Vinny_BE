@@ -38,8 +38,7 @@ public enum ErrorCode {
     REVIEW_BAD_REQUEST(HttpStatus.BAD_REQUEST, "리뷰 요청값이 올바르지 않습니다."),
 
     // 리뷰 좋아요 실패
-    REVIEW_LIKE_BAD_REQUEST(HttpStatus.BAD_REQUEST, "리뷰 좋아요 요청값이 올바르지 않습니다."),
-    REVIEW_LIKE_CONFLICT(HttpStatus.CONFLICT, "리뷰 좋아요 처리 중 충돌이 발생했습니다.");
+    REVIEW_LIKE_BAD_REQUEST(HttpStatus.BAD_REQUEST, "리뷰 좋아요 요청값이 올바르지 않습니다.");
 
     private final HttpStatus status;
     private final String message;

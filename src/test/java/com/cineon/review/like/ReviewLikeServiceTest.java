@@ -94,9 +94,13 @@ class ReviewLikeServiceTest {
     @Test
     @DisplayName("PUT과 DELETE는 잘못된 영화 또는 리뷰 ID를 거절한다")
     void invalidIds() {
+        assertThatThrownBy(() -> service.likeReview(1L, null, 10L))
+                .isInstanceOf(ReviewLikeBadRequestException.class);
         assertThatThrownBy(() -> service.likeReview(1L, 0L, 10L))
                 .isInstanceOf(ReviewLikeBadRequestException.class);
         assertThatThrownBy(() -> service.unlikeReview(1L, 100L, null))
+                .isInstanceOf(ReviewLikeBadRequestException.class);
+        assertThatThrownBy(() -> service.unlikeReview(1L, 100L, 0L))
                 .isInstanceOf(ReviewLikeBadRequestException.class);
         verifyNoInteractions(userRepository, reviewRepository, reviewLikeRepository);
     }

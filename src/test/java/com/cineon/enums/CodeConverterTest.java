@@ -22,6 +22,15 @@ class CodeConverterTest {
     }
 
     @Test
+    @DisplayName("코드 타입은 코드로 enum을 찾고 알 수 없는 코드를 거절한다")
+    void codeType() {
+        assertThat(CodeType.ofCode(UserStatus.class, 1)).isEqualTo(UserStatus.ACTIVE);
+        assertThatThrownBy(() -> CodeType.ofCode(UserStatus.class, 99))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("UserStatus", "99");
+    }
+
+    @Test
     @DisplayName("리뷰 정렬값은 대소문자와 공백을 무시하고 null은 최신순이다")
     void reviewSort() {
         assertThat(ReviewSort.from(null)).isEqualTo(ReviewSort.LATEST);

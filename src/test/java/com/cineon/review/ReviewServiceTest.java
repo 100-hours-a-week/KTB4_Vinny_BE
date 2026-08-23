@@ -150,6 +150,7 @@ class ReviewServiceTest {
     @Test @DisplayName("잘못된 리뷰 ID, 없는 리뷰, 다른 소유자의 변경을 거절한다")
     void updateValidation() {
         assertThatThrownBy(() -> service.deleteReview(1L, 0L)).isInstanceOf(ReviewBadRequestException.class);
+        assertThatThrownBy(() -> service.deleteReview(1L, null)).isInstanceOf(ReviewBadRequestException.class);
         when(reviewRepository.findByIdAndStatus(1L, ReviewStatus.ACTIVE)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.deleteReview(1L, 1L)).isInstanceOf(ReviewNotFoundException.class);
         Review otherReview = review(2, user(2), movie);
@@ -169,9 +170,21 @@ class ReviewServiceTest {
     @Test @DisplayName("잘못된 영화 ID와 정렬값을 거절한다")
     void getReviewsValidation() {
         assertThatThrownBy(() -> service.getReviews(0L, null)).isInstanceOf(ReviewBadRequestException.class);
+        assertThatThrownBy(() -> service.getReviews((Long) null, null)).isInstanceOf(ReviewBadRequestException.class);
         assertThatThrownBy(() -> service.getReviews(100L, null, "unknown"))
                 .isInstanceOf(ReviewBadRequestException.class);
         verifyNoInteractions(movieRepository);
+    }
+
+    @Test @DisplayName("로그인 사용자의 빈 리뷰 목록은 좋아요 조회를 생략한다")
+    void emptyAuthenticatedReviews() {
+        when(movieRepository.findByTmdbMovieId(100L)).thenReturn(Optional.of(movie));
+        when(reviewRepository.findByMovieIdAndStatusAndUserIdNotOrderByIdDesc(
+                10L, ReviewStatus.ACTIVE, 1L)).thenReturn(List.of());
+        when(reviewRepository.findByUserIdAndMovieIdAndStatus(
+                1L, 10L, ReviewStatus.ACTIVE)).thenReturn(Optional.empty());
+        assertThat(service.getReviews(100L, 1L).reviews()).isEmpty();
+        verifyNoInteractions(likeRepository);
     }
 
     @Test @DisplayName("좋아요 수가 같으면 최신 리뷰 ID가 먼저 온다")

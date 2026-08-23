@@ -54,8 +54,13 @@ class MovieServiceTest {
     @Test @DisplayName("페이지, limit, 검색어, 영화 ID의 잘못된 입력을 거절한다")
     void validation() {
         assertThatThrownBy(() -> service.getMovies(0, 10)).isInstanceOf(MovieBadRequestException.class);
+        assertThatThrownBy(() -> service.getMovies(1, 0)).isInstanceOf(MovieBadRequestException.class);
+        assertThatThrownBy(() -> service.getMovies(1, 41)).isInstanceOf(MovieBadRequestException.class);
+        assertThatThrownBy(() -> service.getFeaturedMovies(0)).isInstanceOf(MovieBadRequestException.class);
         assertThatThrownBy(() -> service.getPopularMovies(21)).isInstanceOf(MovieBadRequestException.class);
+        assertThatThrownBy(() -> service.searchMovies(null, 1, 10)).isInstanceOf(MovieBadRequestException.class);
         assertThatThrownBy(() -> service.searchMovies(" ", 1, 10)).isInstanceOf(MovieBadRequestException.class);
+        assertThatThrownBy(() -> service.findOrCreate(null)).isInstanceOf(MovieBadRequestException.class);
         assertThatThrownBy(() -> service.findOrCreate(0L)).isInstanceOf(MovieBadRequestException.class);
     }
 
@@ -78,6 +83,17 @@ class MovieServiceTest {
 
         assertThat(result.getTmdbMovieId()).isEqualTo(100L);
         assertThat(result.getGenres()).isEqualTo("Drama,Action");
+    }
+
+    @Test @DisplayName("장르 정보가 없으면 빈 장르 문자열로 영화를 저장한다")
+    void createMovieWithoutGenres() {
+        TmdbMovieDetail detail = new TmdbMovieDetail(
+                100L, "title", "original", "overview", "/p", "/b",
+                LocalDate.of(2020, 1, 1), 8.0, 120, null);
+        when(movieRepository.findByTmdbMovieId(100L)).thenReturn(Optional.empty());
+        when(tmdbClient.getMovieDetail(100L)).thenReturn(detail);
+        when(movieRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        assertThat(service.findOrCreate(100L).getGenres()).isEmpty();
     }
 
     @Test @DisplayName("영화 상세의 시네온 평점을 소수 첫째 자리로 반올림한다")
@@ -117,6 +133,21 @@ class MovieServiceTest {
         var response = service.getMovies(1, 20);
         assertThat(response.hasNext()).isTrue();
         assertThat(response.nextPage()).isEqualTo(2);
+    }
+
+    @Test @DisplayName("마지막 TMDB 페이지의 결과가 limit보다 적어도 추가 페이지를 요청하지 않는다")
+    void partialLastPage() {
+        when(tmdbClient.getPopularMovies(1)).thenReturn(page(1, 1, 3, summaries(1, 3)));
+        var response = service.getMovies(1, 10);
+        assertThat(response.movies()).hasSize(3);
+        assertThat(response.hasNext()).isFalse();
+        verify(tmdbClient, times(1)).getPopularMovies(1);
+    }
+
+    @Test @DisplayName("TMDB 한 페이지의 일부만 필요한 경우 limit에서 수집을 중단한다")
+    void stopsCollectingAtLimit() {
+        when(tmdbClient.getPopularMovies(1)).thenReturn(page(1, 1, 20, summaries(1, 20)));
+        assertThat(service.getMovies(1, 5).movies()).hasSize(5);
     }
 
     private static TmdbMoviePage page(int page, int totalPages, int total, List<TmdbMovieSummary> results) {

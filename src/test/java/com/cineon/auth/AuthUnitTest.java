@@ -60,6 +60,10 @@ class AuthUnitTest {
         assertThat(service.resolveAccessToken(request)).contains("jwt");
         assertThat(service.resolveAccessToken(new MockHttpServletRequest())).isEmpty();
 
+        MockHttpServletRequest blankTokenRequest = new MockHttpServletRequest();
+        blankTokenRequest.setCookies(new Cookie("token", " "));
+        assertThat(service.resolveAccessToken(blankTokenRequest)).isEmpty();
+
         service.deleteAccessToken(response);
         assertThat(response.getHeaders("Set-Cookie").get(1)).contains("Max-Age=0");
     }
@@ -176,6 +180,65 @@ class AuthUnitTest {
         filter.doFilter(request, response, mock(FilterChain.class));
         assertThat(request.getAttribute(JwtFilter.JWT_ERROR_CODE_ATTRIBUTE)).isEqualTo(ErrorCode.INVALID_TOKEN);
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        verify(cookieService).deleteAccessToken(response);
+    }
+
+    @Test @DisplayName("ACCESS 타입이 아닌 JWT는 무효화한다")
+    void jwtFilterRejectsWrongTokenType() throws Exception {
+        JwtUtil jwtUtil = mock(JwtUtil.class);
+        JwtCookieService cookieService = mock(JwtCookieService.class);
+        Claims claims = mock(Claims.class);
+        when(cookieService.resolveAccessToken(any())).thenReturn(Optional.of("token"));
+        when(jwtUtil.getClaims("token")).thenReturn(claims);
+        when(claims.getSubject()).thenReturn("user@example.com");
+        when(claims.get("tokenType", String.class)).thenReturn("REFRESH");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/me");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        new JwtFilter(jwtUtil, cookieService, userRepository)
+                .doFilter(request, response, mock(FilterChain.class));
+
+        assertThat(request.getAttribute(JwtFilter.JWT_ERROR_CODE_ATTRIBUTE)).isEqualTo(ErrorCode.INVALID_TOKEN);
+        verifyNoInteractions(userRepository);
+        verify(cookieService).deleteAccessToken(response);
+    }
+
+    @Test @DisplayName("subject가 없는 ACCESS JWT는 무효화한다")
+    void jwtFilterRejectsMissingSubject() throws Exception {
+        JwtUtil jwtUtil = mock(JwtUtil.class);
+        JwtCookieService cookieService = mock(JwtCookieService.class);
+        Claims claims = mock(Claims.class);
+        when(cookieService.resolveAccessToken(any())).thenReturn(Optional.of("token"));
+        when(jwtUtil.getClaims("token")).thenReturn(claims);
+        when(claims.get("tokenType", String.class)).thenReturn("ACCESS");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/me");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        new JwtFilter(jwtUtil, cookieService, userRepository)
+                .doFilter(request, response, mock(FilterChain.class));
+
+        assertThat(request.getAttribute(JwtFilter.JWT_ERROR_CODE_ATTRIBUTE)).isEqualTo(ErrorCode.INVALID_TOKEN);
+        verifyNoInteractions(userRepository);
+        verify(cookieService).deleteAccessToken(response);
+    }
+
+    @Test @DisplayName("토큰 사용자가 DB에 없으면 JWT를 무효화한다")
+    void jwtFilterRejectsMissingUser() throws Exception {
+        JwtUtil jwtUtil = mock(JwtUtil.class);
+        JwtCookieService cookieService = mock(JwtCookieService.class);
+        Claims claims = mock(Claims.class);
+        when(cookieService.resolveAccessToken(any())).thenReturn(Optional.of("token"));
+        when(jwtUtil.getClaims("token")).thenReturn(claims);
+        when(claims.getSubject()).thenReturn("missing@example.com");
+        when(claims.get("tokenType", String.class)).thenReturn("ACCESS");
+        when(userRepository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/me");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        new JwtFilter(jwtUtil, cookieService, userRepository)
+                .doFilter(request, response, mock(FilterChain.class));
+
+        assertThat(request.getAttribute(JwtFilter.JWT_ERROR_CODE_ATTRIBUTE)).isEqualTo(ErrorCode.INVALID_TOKEN);
         verify(cookieService).deleteAccessToken(response);
     }
 }

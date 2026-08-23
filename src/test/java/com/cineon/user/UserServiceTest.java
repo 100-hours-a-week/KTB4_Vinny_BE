@@ -132,6 +132,16 @@ class UserServiceTest {
         verify(userRepository).save(any(User.class));
     }
 
+    @Test @DisplayName("빈 프로필 파일은 회원가입 시 업로드하지 않는다")
+    void createUserWithEmptyImage() {
+        MockMultipartFile emptyImage = new MockMultipartFile("profile", "", "image/png", new byte[0]);
+        UserCreateRequest request = new UserCreateRequest(
+                "a@b.com", "Password1!", "Password1!", "nick", emptyImage);
+        when(passwordEncoder.encode("Password1!")).thenReturn("encoded");
+        service.createUser(request);
+        verify(imageStorage, never()).upload(any());
+    }
+
     @Test @DisplayName("기존 닉네임을 유지하면 중복 조회 없이 프로필을 갱신한다")
     void updateProfileWithSameNickname() {
         User user = user(1);
@@ -139,6 +149,26 @@ class UserServiceTest {
         service.updateProfile(1L, new UserUpdateProfileRequest(user.getNickname(), null));
         verify(userRepository, never()).existsByNickname(anyString());
         verify(imageStorage).getUrl(null);
+    }
+
+    @Test @DisplayName("빈 프로필 파일은 수정 시 업로드하지 않는다")
+    void updateProfileWithEmptyImage() {
+        User user = user(1);
+        MockMultipartFile emptyImage = new MockMultipartFile("profile", "", "image/png", new byte[0]);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        service.updateProfile(1L, new UserUpdateProfileRequest(user.getNickname(), emptyImage));
+        verify(imageStorage, never()).upload(any());
+    }
+
+    @Test @DisplayName("기존 이미지가 없으면 새 이미지만 업로드한다")
+    void updateProfileWithoutOldImage() {
+        User user = user(1);
+        MockMultipartFile image = new MockMultipartFile("profile", "new.png", "image/png", new byte[]{1});
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(imageStorage.upload(image)).thenReturn("new-key");
+        service.updateProfile(1L, new UserUpdateProfileRequest("new-name", image));
+        verify(imageStorage, never()).delete(anyString());
+        assertThat(user.getProfileImage()).isEqualTo("new-key");
     }
 
     @Test @DisplayName("회원 탈퇴 시 좋아요와 이미지를 정리하고 사용자를 익명화한다")
@@ -151,5 +181,15 @@ class UserServiceTest {
         verify(imageStorage).delete("key");
         assertThat(user.getStatus()).isEqualTo(UserStatus.DELETED);
         assertThat(user.getProfileImage()).isNull();
+    }
+
+    @Test @DisplayName("프로필 이미지가 없는 회원 탈퇴는 이미지 저장소를 호출하지 않는다")
+    void deleteUserWithoutImage() {
+        User user = user(1);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        service.deleteUser(1L);
+        verify(reviewLikeRepository).deleteAllByUserId(1L);
+        verifyNoInteractions(imageStorage);
+        assertThat(user.getStatus()).isEqualTo(UserStatus.DELETED);
     }
 }

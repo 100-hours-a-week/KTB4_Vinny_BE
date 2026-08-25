@@ -16,8 +16,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     Optional<Review> findByIdAndStatus(Long reviewId, ReviewStatus status);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<Review> findWithLockByIdAndMovieTmdbMovieIdAndStatus(
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    Optional<Review> findForLikeByIdAndMovieTmdbMovieIdAndStatus(
             Long reviewId,
             Long tmdbMovieId,
             ReviewStatus status

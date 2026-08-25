@@ -4,7 +4,7 @@ spring:
       on-profile: local
 
   datasource:
-    url: jdbc:h2:file:~/testdb;AUTO_SERVER=TRUE
+    url: jdbc:h2:file:~/testdb;AUTO_SERVER=TRUE;MODE=MySQL
     driver-class-name: org.h2.Driver
     username: sa
     password:

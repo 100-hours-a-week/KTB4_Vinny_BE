@@ -1,9 +1,11 @@
 package com.cineon.movie;
 
 import com.cineon.enums.ReviewStatus;
+import com.cineon.movie.dto.response.FeaturedMovieResponse;
+import com.cineon.movie.dto.response.MovieCardResponse;
 import com.cineon.movie.dto.response.MovieDetailResponse;
 import com.cineon.movie.dto.response.MovieListResponse;
-import com.cineon.movie.dto.response.MovieSummaryResponse;
+import com.cineon.movie.dto.response.MovieWatchlistResponse;
 import com.cineon.movie.exception.MovieBadRequestException;
 import com.cineon.movie.tmdb.TmdbClient;
 import com.cineon.movie.tmdb.dto.TmdbGenre;
@@ -11,6 +13,7 @@ import com.cineon.movie.tmdb.dto.TmdbMovieDetail;
 import com.cineon.movie.tmdb.dto.TmdbMoviePage;
 import com.cineon.movie.tmdb.dto.TmdbMovieSummary;
 import com.cineon.review.ReviewRepository;
+import com.cineon.watchlist.WatchlistRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,28 +33,32 @@ public class MovieService {
     private final TmdbClient tmdbClient;
     private final MovieRepository movieRepository;
     private final ReviewRepository reviewRepository;
+    private final WatchlistRepository watchlistRepository;
 
-    public MovieListResponse getFeaturedMovies(int limit) {
+    public MovieListResponse<FeaturedMovieResponse> getFeaturedMovies(int limit) {
         validatePreviewLimit(limit);
-        return MovieListResponse.preview(toSummaryResponses(
-                tmdbClient.getNowPlayingMovies(1).results(), limit
-        ));
+        return MovieListResponse.preview(
+                safeResults(tmdbClient.getNowPlayingMovies(1).results()).stream()
+                        .limit(limit)
+                        .map(FeaturedMovieResponse::from)
+                        .toList()
+        );
     }
 
-    public MovieListResponse getPopularMovies(int limit) {
+    public MovieListResponse<MovieCardResponse> getPopularMovies(int limit) {
         validatePreviewLimit(limit);
-        return MovieListResponse.preview(toSummaryResponses(
+        return MovieListResponse.preview(toCardResponses(
                 tmdbClient.getPopularMovies(1).results(), limit
         ));
     }
 
-    public MovieListResponse getMovies(int page, int limit) {
+    public MovieListResponse<MovieCardResponse> getMovies(int page, int limit) {
         validatePagination(page, limit);
 
         return getPaginatedMovies(page, limit, tmdbClient::getPopularMovies);
     }
 
-    public MovieListResponse searchMovies(String query, int page, int limit) {
+    public MovieListResponse<MovieCardResponse> searchMovies(String query, int page, int limit) {
         validatePagination(page, limit);
         if (query == null || query.isBlank()) {
             throw new MovieBadRequestException();
@@ -65,7 +72,7 @@ public class MovieService {
         );
     }
 
-    private MovieListResponse getPaginatedMovies(
+    private MovieListResponse<MovieCardResponse> getPaginatedMovies(
             int page,
             int limit,
             IntFunction<TmdbMoviePage> pageFetcher
@@ -95,9 +102,9 @@ public class MovieService {
         }
 
         boolean hasNext = startIndex + collected.size() < totalResults;
-        return new MovieListResponse(
+        return new MovieListResponse<>(
                 collected.stream()
-                        .map(MovieSummaryResponse::from)
+                        .map(MovieCardResponse::from)
                         .toList(),
                 page,
                 hasNext ? page + 1 : null,
@@ -105,7 +112,7 @@ public class MovieService {
         );
     }
 
-    public MovieDetailResponse getMovieDetail(Long tmdbMovieId) {
+    public MovieDetailResponse getMovieDetail(Long tmdbMovieId, Long userId) {
         validateTmdbMovieId(tmdbMovieId);
 
         TmdbMovieDetail detail =
@@ -128,18 +135,26 @@ public class MovieService {
                 .map(Movie::getReviewCount)
                 .orElse(0);
 
+        List<MovieWatchlistResponse> watchlists = userId == null
+                ? List.of()
+                : watchlistRepository.findAllContainingMovie(userId, tmdbMovieId).stream()
+                        .map(MovieWatchlistResponse::from)
+                        .toList();
+
         return MovieDetailResponse.from(
                 detail,
                 cineonRating,
-                reviewCount
+                reviewCount,
+                watchlists
         );
     }
 
     /**
-     * 리뷰 최초 작성 시 호출, 조회만 한 영화는 DB에 저장하지 않음.
+     * 리뷰 작성이나 보고 싶어요 추가처럼 영화 참조가 필요할 때 호출한다.
+     * 단순 조회한 영화는 DB에 저장하지 않는다.
      */
     @Transactional
-    public Movie findOrCreateForReview(Long tmdbMovieId) {
+    public Movie findOrCreate(Long tmdbMovieId) {
         validateTmdbMovieId(tmdbMovieId);
         return movieRepository.findByTmdbMovieId(tmdbMovieId)
                 .orElseGet(() -> saveFromTmdb(tmdbClient.getMovieDetail(tmdbMovieId)));
@@ -159,19 +174,20 @@ public class MovieService {
                 .backdropPath(detail.backdropPath())
                 .releaseDate(detail.releaseDate())
                 .runtime(detail.runtime())
+                .tmdbRating(detail.voteAverage())
                 .genres(genres)
                 .build();
 
         return movieRepository.save(movie);
     }
 
-    private List<MovieSummaryResponse> toSummaryResponses(
+    private List<MovieCardResponse> toCardResponses(
             List<TmdbMovieSummary> movies,
             int limit
     ) {
         return safeResults(movies).stream()
                 .limit(limit)
-                .map(MovieSummaryResponse::from)
+                .map(MovieCardResponse::from)
                 .toList();
     }
 

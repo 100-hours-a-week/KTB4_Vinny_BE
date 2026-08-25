@@ -47,6 +47,8 @@ public class Movie {
 
     private int runtime;
 
+    private double tmdbRating;
+
     private String genres;
 
     private int reviewCount;
@@ -74,6 +76,7 @@ public class Movie {
             String backdropPath,
             LocalDate releaseDate,
             int runtime,
+            double tmdbRating,
             String genres
     ) {
         this.tmdbMovieId = tmdbMovieId;
@@ -84,6 +87,7 @@ public class Movie {
         this.backdropPath = backdropPath;
         this.releaseDate = releaseDate;
         this.runtime = runtime;
+        this.tmdbRating = tmdbRating;
         this.genres = genres;
     }
 

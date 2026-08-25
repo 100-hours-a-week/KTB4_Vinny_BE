@@ -45,7 +45,7 @@ public class ReviewService {
             ReviewRequest request
     ) {
         User user = userService.findById(userId);
-        Movie movie = movieService.findOrCreateForReview(tmdbMovieId);
+        Movie movie = movieService.findOrCreate(tmdbMovieId);
         String content = request.content().trim();
 
         Optional<Review> existingReview =

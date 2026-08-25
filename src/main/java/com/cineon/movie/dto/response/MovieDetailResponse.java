@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record MovieDetailResponse(
-        Long tmdbMovieId,
+        String tmdbMovieId,
         String title,
         String originalTitle,
         String overview,
@@ -18,15 +18,22 @@ public record MovieDetailResponse(
         String posterPath,
         String backdropPath,
         LocalDate releaseDate,
-        int reviewCount
+        int reviewCount,
+        boolean watchlisted,
+        List<MovieWatchlistResponse> watchlists
 ) {
-    public static MovieDetailResponse from(TmdbMovieDetail movie,double cineonRating, int reviewCount) {
+    public static MovieDetailResponse from(
+            TmdbMovieDetail movie,
+            double cineonRating,
+            int reviewCount,
+            List<MovieWatchlistResponse> watchlists
+    ) {
         List<String> genreNames = movie.genres() == null
                 ? java.util.List.of()
                 : movie.genres().stream().map(TmdbGenre::name).toList();
 
         return new MovieDetailResponse(
-                movie.id(),
+                String.valueOf(movie.id()),
                 movie.title(),
                 movie.originalTitle(),
                 movie.overview(),
@@ -37,7 +44,9 @@ public record MovieDetailResponse(
                 movie.posterPath(),
                 movie.backdropPath(),
                 movie.releaseDate(),
-                reviewCount
+                reviewCount,
+                !watchlists.isEmpty(),
+                watchlists
         );
     }
 }
